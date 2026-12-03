@@ -1,0 +1,11 @@
+{
+  "name": "AK TRANSPORT - TN63BH0639",
+  "short_name": "AK Transport",
+  "description": "AK Transport Fleet, Trips, Diesel, Odometer & Maintenance Manager",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#020617",
+  "theme_color": "#1e40af",
+  "orientation": "portrait"
+}

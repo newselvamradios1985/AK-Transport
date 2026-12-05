@@ -3466,7 +3466,7 @@ function normalizeDate(dStr) {
 }
 
 const chargesOf = b => sumArr(b.charges || [], c => c.amount);
-const paidOf = b => b.advance + sumArr(b.payments || [], p => p.amount);
+const paidOf = b => (b.advance || 0) + (b.transportAdvance || 0) + sumArr(b.payments || [], p => p.amount);
 const grandOf = b => Math.max(0, b.total + chargesOf(b) + (b.transportCharge || 0) + (b.dieselTotal || 0) + (b.operatorCustCharge || 0) - (b.discount || 0));
 const balanceOf = b => (b.payMethod === "Own Use" || b.status === "Cancelled") ? 0 : Math.max(0, grandOf(b) - paidOf(b));
 const creatorLabel = () => `${currentUserName} (${isAdmin() ? "👑 Admin" : "👤 Member"})`;
@@ -6234,7 +6234,8 @@ window.openSavedPicker = function (inputId, kind) {
             if (nm && !seen.has(nm.toLowerCase())) { seen.add(nm.toLowerCase()); items.push({ name: nm, phone: "", place: "" }); }
         });
     } else if (kind === "bunk") {
-        const seen = new Set();
+        const seen = new Set(["nsr"]);
+        items.push({ name: "NSR", phone: "", place: "⚡ ஜெனரேட்டர் ஃப்ரீ" });
         (db.akDieselLogs || []).forEach(d => {
             const nm = String(d.bunk || "").trim();
             if (nm && !seen.has(nm.toLowerCase())) { seen.add(nm.toLowerCase()); items.push({ name: nm, phone: "", place: "" }); }
@@ -6283,6 +6284,10 @@ window.selectSavedPicker = function (idx) {
         if (typeof autoCountNbOps === "function") autoCountNbOps();
     } else if ($(id)) {
         $(id).value = it.name;
+        if ((id === "dl-bunk" || id === "ue-f3") && /nsr|என்எஸ்ஆர்/i.test(it.name)) {
+            const cEl = $(id === "dl-bunk" ? "dl-cost" : "ue-f5");
+            if (cEl && !cEl.value) cEl.value = "0";
+        }
     }
     if (id === "nb-name") {
         if ($("nb-phone") && it.phone) $("nb-phone").value = it.phone;
@@ -9800,6 +9805,7 @@ window.viewBill = function (id, mode = "full") {
             ${isAdmin() ? `<div style="font-size:12.5px;line-height:1.8;margin-top:8px;border-top:1.5px solid #0284c7;padding-top:8px;">
                 <div style="display:flex;justify-content:space-between;"><span>மொத்த வாடகை தொகை</span><b>₹${grandOf(b)}</b></div>
                 ${b.transportCharge > 0 ? `<div style="display:flex;justify-content:space-between;"><span>வண்டி வாடகை (AK Transport)</span><b>₹${b.transportCharge}</b></div>` : ""}
+                ${(b.transportAdvance || 0) > 0 ? `<div style="display:flex;justify-content:space-between;color:#059669;"><span>⛽ வண்டி அட்வான்ஸ் / டீசல் வரவு (AK)</span><b>- ₹${b.transportAdvance}</b></div>` : ""}
                 ${chargesOf(b) > 0 ? `<div style="display:flex;justify-content:space-between;"><span>கூடுதல் கட்டணம்</span><b>₹${chargesOf(b)}</b></div>` : ""}
                 ${isNsr && (b.discount || 0) > 0 ? `<div style="display:flex;justify-content:space-between;color:#dc2626;"><span>🏷️ தள்ளுபடி (Discount)</span><b>- ₹${b.discount}</b></div><div style="display:flex;justify-content:space-between;font-weight:800;border-top:1px dashed #cbd5e1;padding-top:3px;"><span>நிகர மொத்தம் (Net Total)</span><b>₹${grandOf(b)}</b></div>` : ""}
                 <div style="display:flex;justify-content:space-between;"><span>செலுத்தியது</span><b>₹${paidOf(b)}</b></div>
@@ -9960,10 +9966,10 @@ window.openUniEdit = function (type, id) {
         $("ue-title").textContent = "✏️ டீசல் பதிவு திருத்து";
         html = `<div class="form-grid-2">
                     <div class="form-group"><label class="form-label">தேதி</label><input type="date" id="ue-f1" class="form-input" value="${esc(d.date)}"></div>
-                    <div class="form-group"><label class="form-label">வகை</label><select id="ue-f6" class="form-select"><option value="bunk" ${d.source==="bunk"||!d.source?"selected":""}>⛽ பங்க்</option><option value="can" ${d.source==="can"?"selected":""}>🛢️ கேன்</option><option value="nsr" ${d.source==="nsr"?"selected":""}>⚡ NSR ஃப்ரீ</option></select></div>
+                    <div class="form-group"><label class="form-label">வகை</label><select id="ue-f6" class="form-select"><option value="bunk" ${d.source==="bunk"||!d.source?"selected":""}>⛽ பங்க்</option><option value="can" ${d.source==="can"||d.source==="nsr"?"selected":""}>🛢️ கேன்</option></select></div>
                 </div>
                 <div class="form-grid-2">
-                    <div class="form-group"><label class="form-label">📍 இடம் / பங்க் பெயர்</label><input id="ue-f3" class="form-input" oninput="showPlaceSuggest(this)" onblur="hidePlaceSuggest(this)" value="${esc(d.bunk)}"></div>
+                    <div class="form-group"><label class="form-label">📍 இடம் / பங்க் பெயர்</label><div class="inp-pick-wrap"><input id="ue-f3" class="form-input" oninput="showPlaceSuggest(this)" onblur="hidePlaceSuggest(this)" value="${esc(d.bunk)}"><button type="button" class="inp-pick-btn" onclick="openSavedPicker('ue-f3','bunk')">▾</button></div><div style="margin-top:4px;"><button type="button" class="chip" style="padding:3px 9px;font-size:11px;background:#eff6ff;border-color:#bfdbfe;color:#1d4ed8;" onclick="$('ue-f3').value='NSR';if($('ue-f5')&&!$('ue-f5').value)$('ue-f5').value='0';">⚡ NSR</button></div></div>
                     <div class="form-group"><label class="form-label">Odometer KM</label><input type="number" id="ue-f2" class="form-input" value="${d.odometer || 0}"></div>
                 </div>
                 <div class="form-grid-2">
@@ -15552,7 +15558,8 @@ function renderTrips(el) {
         const totalKmAll = allDailyKm > 0 ? allDailyKm : allTripKm;
         const pendingAmt = sumArr(trips.filter(t => (t.payMethod || "Cash") === "Pending" && !isOutsideRentalTrip(t)), t => Math.max(0, (t.rentAmount || 0) + (t.nsrRent || 0) + (t.tollCharge || 0) - (t.discount || 0)));
         const totalRent = sumArr(trips.filter(t => t.payMethod !== "Own Use" && !isOutsideRentalTrip(t)), t => Math.max(0, (t.rentAmount || 0) - (t.discount || 0)));
-        const totalExp = sumArr(trips, t => (t.dieselCost || 0) + (t.outsideVehicleCost || 0)) + sumArr(db.akDieselLogs || [], d => d.cost || 0) + sumArr(db.akDailyKm || [], k => k.dieselCost || 0) + sumArr(db.akMaintLogs || [], m => m.cost || 0) + sumArr(db.akPurchases || [], p => p.amount || 0);
+        const _cpsLinkedIds = new Set((db.akDieselLogs || []).map(d => String(d.linkedTripId || "")).filter(Boolean));
+    const totalExp = sumArr(trips, t => ((!t.linkedDieselId && !_cpsLinkedIds.has(String(t.id))) ? (t.dieselCost || 0) : 0) + (t.outsideVehicleCost || 0)) + sumArr(db.akDieselLogs || [], d => d.cost || 0) + sumArr(db.akDailyKm || [], k => k.dieselCost || 0) + sumArr(db.akMaintLogs || [], m => m.cost || 0) + sumArr(db.akPurchases || [], p => p.amount || 0);
         const akAlerts = getAkAlerts();
         const urgentPills = getAkUrgentPills();
 
@@ -15726,11 +15733,11 @@ function renderTrips(el) {
             <div class="card-title"><span>⛽ டீசல் கணக்கு பதிவு</span><button class="btn btn-soft btn-sm" onclick="exportDieselPDF()">📄 PDF / Share</button></div>
             <div class="form-grid-3">
                 <div class="form-group"><label class="form-label">தேதி</label><input type="date" id="dl-date" class="form-input" value="${todayStr}" onchange="if(window.akGetOdoOnDate){var k=window.akGetOdoOnDate(this.value);if(k>0&&$('dl-odo'))$('dl-odo').value=k;}"></div>
-                <div class="form-group"><label class="form-label">டீசல் வகை</label><select id="dl-source" class="form-select" onchange="if(this.value==='nsr'&&!document.getElementById('dl-bunk').value)document.getElementById('dl-bunk').value='NSR ஜெனரேட்டர்';if(this.value==='nsr')document.getElementById('dl-cost').value='0';"><option value="bunk">⛽ பங்க் (Bunk)</option><option value="can">🛢️ கேன் (Can)</option><option value="nsr">⚡ NSR (ஜெனரேட்டர் ஃப்ரீ)</option></select></div>
+                <div class="form-group"><label class="form-label">டீசல் வகை</label><select id="dl-source" class="form-select"><option value="bunk">⛽ பங்க் (Bunk)</option><option value="can">🛢️ கேன் (Can)</option></select></div>
                 <div class="form-group"><label class="form-label">Odometer KM (Auto / விருப்பம்)</label><input type="number" id="dl-odo" class="form-input" value="${getAkLatestOdo(db) || ""}" placeholder="தானாக வரும்"></div>
             </div>
             <div class="form-grid-2">
-                <div class="form-group"><label class="form-label">📍 இடம் / பங்க் பெயர்</label><div class="inp-pick-wrap"><input type="text" id="dl-bunk" class="form-input" oninput="showPlaceSuggest(this)" onblur="hidePlaceSuggest(this)" placeholder="மானாமதுரை பங்க்"><button type="button" class="inp-pick-btn" onclick="openSavedPicker('dl-bunk','bunk')">▾</button></div></div>
+                <div class="form-group"><label class="form-label">📍 இடம் / பங்க் பெயர்</label><div class="inp-pick-wrap"><input type="text" id="dl-bunk" class="form-input" oninput="showPlaceSuggest(this)" onblur="hidePlaceSuggest(this)" placeholder="மானாமதுரை பங்க் / NSR"><button type="button" class="inp-pick-btn" onclick="openSavedPicker('dl-bunk','bunk')">▾</button></div><div style="margin-top:4px;"><button type="button" class="chip" style="padding:3px 9px;font-size:11px;background:#eff6ff;border-color:#bfdbfe;color:#1d4ed8;" onclick="$('dl-bunk').value='NSR';if($('dl-cost')&&!$('dl-cost').value)$('dl-cost').value='0';">⚡ NSR</button></div></div>
                 <div class="form-group"><label class="form-label">💰 தொகை (₹) *</label><input type="number" id="dl-cost" class="form-input" oninput="calcDieselFields('cost')" placeholder="உதா: 500"></div>
             </div>
             <div class="form-grid-2">
@@ -15812,6 +15819,7 @@ function renderTrips(el) {
                 <div class="form-group"><label class="form-label">டீசல் செலவு (₹)</label><input type="number" id="dieselCost" class="form-input" placeholder="0"></div>
                 <div class="form-group"><label class="form-label">💵 பேசிய தொகை (Auto Disc)</label><input type="number" id="tripFinalAmt" class="form-input" placeholder="ரவுண்ட் தொகை" min="0" oninput="onAkTripFinalAmt(this.value)"></div>
                 <div class="form-group"><label class="form-label">🏷️ தள்ளுபடி (₹)</label><input type="number" id="tripDiscount" class="form-input" placeholder="0" min="0" oninput="if($('tripFinalAmt'))$('tripFinalAmt').value=''"></div>
+                <div class="form-group"><label class="form-label">⛽ வண்டி அட்வான்ஸ் / டீசல் வரவு (₹)</label><input type="number" id="tripAdvance" class="form-input" min="0" placeholder="கஸ்டமர் குடுத்தது"></div>
             </div>
             <details id="tripInvExtra" style="margin-bottom:8px;border:1px solid var(--border-light);border-radius:12px;padding:6px 10px;background:var(--bg-soft,#f8fafc);">
                 <summary style="font-weight:800;font-size:12.5px;cursor:pointer;">🧾 இன்வாய்ஸ் & லாப கணக்கு விவரம் (விருப்பம்)</summary>
@@ -15819,7 +15827,7 @@ function renderTrips(el) {
                 <div class="form-grid-3">
                     <div class="form-group"><label class="form-label">டீசல் வசூல் (₹)</label><input type="number" id="tripDieselCharge" class="form-input" min="0" placeholder="0"></div>
                     <div class="form-group"><label class="form-label">இதர கட்டணம் (₹)</label><input type="number" id="tripOtherCharge" class="form-input" min="0" placeholder="வெயிட்டிங்/லோடிங்"></div>
-                    <div class="form-group"><label class="form-label">முன்பணம் (₹)</label><input type="number" id="tripAdvance" class="form-input" min="0" placeholder="0"></div>
+                    
                 </div>
                 <div class="muted" style="font-size:11px;margin:2px 0 6px;">நமக்கு மட்டும் (உள் கணக்கு):</div>
                 <div class="form-grid-3">
@@ -16484,11 +16492,12 @@ window.saveDieselFill = function() {
     const source = $("dl-source") ? $("dl-source").value : "bunk";
     let odometer = parseFloat($("dl-odo").value) || 0;
     if (!odometer && window.akGetOdoOnDate) odometer = window.akGetOdoOnDate(date) || 0;
-    const defBunk = source === "nsr" ? "NSR ஜெனரேட்டர்" : (source === "can" ? "கேன் டீசல்" : "பங்க்");
+    const defBunk = source === "can" ? "கேன் டீசல்" : "பங்க்";
     const bunk = $("dl-bunk").value.trim() || defBunk;
+    const isNsrPlace = /nsr|என்எஸ்ஆர்/i.test(bunk);
     const litres = parseFloat($("dl-lit").value) || 0, cost = parseFloat($("dl-cost").value) || 0;
-    if (source !== "nsr" && !cost) return showToast("⚠️ டீசல் தொகை (₹) தேவை!");
-    if (source === "nsr" && !litres && !cost) return showToast("⚠️ லிட்டர் அளவை உள்ளிடவும்!");
+    if (!isNsrPlace && !cost) return showToast("⚠️ டீசல் தொகை (₹) தேவை!");
+    if (isNsrPlace && !litres && !cost) return showToast("⚠️ லிட்டர் அளவை உள்ளிடவும்!");
     const db = loadDB(); db.akDieselLogs = db.akDieselLogs || [];
     const prev = db.akDieselLogs.find(x => (x.odometer || 0) > 0), prevOdometer = prev ? (prev.odometer || 0) : 0;
     const kmRun = (prevOdometer > 0 && odometer > prevOdometer) ? (odometer - prevOdometer) : 0;
@@ -16536,7 +16545,8 @@ window.renderDieselFillList = function() {
             </div>`
         });
     });
-    getAkTrips().filter(t => (t.dieselCost || 0) > 0).forEach(t => {
+    const _rdLinkedIds = new Set((db.akDieselLogs || []).map(d => String(d.linkedTripId || "")).filter(Boolean));
+    getAkTrips().filter(t => (t.dieselCost || 0) > 0 && !t.linkedDieselId && !_rdLinkedIds.has(String(t.id))).forEach(t => {
         entries.push({
             sortDate: normalizeDate(t.date),
             dateLabel: fmtD(t.date),
@@ -16741,7 +16751,12 @@ window.akSyncBillTransportSum = function(db, trips, billId) {
         }
         return false;
     }).reduce((s, t) => s + Math.max(0, (Number(t.rentAmount) || 0) + (Number(t.tollCharge) || 0) + (Number(t.dieselCharge) || 0) + (Number(t.otherCharge) || 0) - (Number(t.discount) || 0)), 0);
+    const sumAdv = (trips || []).filter(t => {
+        if (!t || t.payMethod === "Own Use" || (typeof isOutsideRentalTrip === "function" && isOutsideRentalTrip(t))) return false;
+        return String(t.sourceBillId || "") === String(sb.id);
+    }).reduce((s, t) => s + Math.max(0, Number(t.advance) || 0), 0);
     sb.transportCharge = sumRent;
+    sb.transportAdvance = sumAdv;
     if (sumRent > 0) sb.transportType = "ak";
     if (typeof recalc === "function") recalc(sb);
 };
@@ -17464,7 +17479,8 @@ window.renderTripList = function() {
 window.calculateProfitSummary = function() {
     const db = loadDB(), trips = getAkTrips();
     const totalRent = sumArr(trips.filter(t => t.payMethod !== "Own Use" && !isOutsideRentalTrip(t)), t => Math.max(0, (t.rentAmount || 0) - (t.discount || 0)));
-    const totalExp = sumArr(trips, t => (t.dieselCost || 0) + (t.outsideVehicleCost || 0)) + sumArr(db.akDieselLogs || [], d => d.cost || 0) + sumArr(db.akDailyKm || [], k => k.dieselCost || 0) + sumArr(db.akMaintLogs || [], m => m.cost || 0) + sumArr(db.akPurchases || [], p => p.amount || 0);
+    const _cpsLinkedIds = new Set((db.akDieselLogs || []).map(d => String(d.linkedTripId || "")).filter(Boolean));
+    const totalExp = sumArr(trips, t => ((!t.linkedDieselId && !_cpsLinkedIds.has(String(t.id))) ? (t.dieselCost || 0) : 0) + (t.outsideVehicleCost || 0)) + sumArr(db.akDieselLogs || [], d => d.cost || 0) + sumArr(db.akDailyKm || [], k => k.dieselCost || 0) + sumArr(db.akMaintLogs || [], m => m.cost || 0) + sumArr(db.akPurchases || [], p => p.amount || 0);
     if ($('totalIncomeDisplay')) $('totalIncomeDisplay').innerText = `₹${totalRent}`;
     if ($('totalExpenseDisplay')) $('totalExpenseDisplay').innerText = `₹${totalExp}`;
     if ($('netProfitDisplay')) $('netProfitDisplay').innerText = `₹${totalRent - totalExp}`;

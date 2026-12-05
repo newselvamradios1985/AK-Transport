@@ -856,8 +856,8 @@ body.dark .ak-urgent-pill.soon { background: #451a03; color: #fbbf24; border-col
 
         #nsr-fab-layer { position: static !important; z-index: auto !important; }
         #nsr-fab-layer .fab-add { position: fixed !important; right: 16px; bottom: 72px; z-index: 97 !important; }
-        .add-sheet-backdrop { z-index: 99 !important; }
-        .modal-backdrop { z-index: 150 !important; }
+        .add-sheet-backdrop { z-index: 10040; }
+        .modal-backdrop { z-index: 10050; }
         @media (min-width: 1024px) { #nsr-fab-layer .fab-add { right: 36px; bottom: 32px; } }
 
     
@@ -1157,57 +1157,73 @@ body.dark .ak-urgent-pill.soon { background: #451a03; color: #fbbf24; border-col
         /* ==================== 15. ADMIN 1 (ARUNKUMAR) ONLY - MODERN DASHBOARD THEME ==================== */
         body.adm1-modern-dash .menu-grid {
             display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 12px;
-            margin-bottom: 16px;
-            perspective: none;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 7px;
+            margin-bottom: 12px;
+            perspective: 900px;
         }
         body.adm1-modern-dash .menu-card {
             position: relative;
             z-index: 15;
             display: flex;
             flex-direction: column;
-            align-items: flex-start;
-            justify-content: flex-start;
-            gap: 10px;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            gap: 5px;
             min-width: 0;
-            min-height: 110px;
-            padding: 14px;
-            background: var(--white, #ffffff);
-            border: 1px solid #e2e8f0;
-            border-radius: 18px;
-            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04), 0 1px 3px rgba(15, 23, 42, 0.03);
+            min-height: 82px;
+            padding: 9px 5px;
+            background: linear-gradient(155deg, rgba(255,255,255,0.96), rgba(241,245,249,0.9));
+            border: 1px solid rgba(255,255,255,0.85);
+            border-radius: 16px;
+            box-shadow: 4px 7px 14px rgba(15, 23, 42, 0.14), -2px -2px 8px rgba(255,255,255,0.6), inset 0 1px 1px rgba(255,255,255,0.9);
+            transform: perspective(650px) rotateX(4deg) rotateY(-4deg);
+            transform-style: preserve-3d;
             cursor: pointer;
-            transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+            transition: transform 0.22s cubic-bezier(.34,1.56,.64,1), box-shadow 0.22s ease, border-color 0.2s ease;
             animation: none;
-            will-change: auto;
+            will-change: transform;
         }
         body.adm1-modern-dash.dark .menu-card {
-            border-color: var(--border-light, #334155);
+            background: linear-gradient(155deg, rgba(30,41,59,0.92), rgba(15,23,42,0.96));
+            border-color: rgba(148,163,184,0.22);
+            box-shadow: 4px 7px 14px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.08);
         }
         body.adm1-modern-dash .menu-icon-wrap {
-            width: 42px;
-            height: 42px;
-            min-width: 42px;
+            width: 32px;
+            height: 32px;
+            min-width: 32px;
             display: flex;
             align-items: center;
             justify-content: center;
-            border-radius: 13px;
+            border-radius: 10px;
             background: #e0f2fe;
             color: #0369a1;
-            font-size: 23px;
+            font-size: 17px;
+            box-shadow: 0 3px 8px rgba(2,132,199,0.14);
             transition: transform 0.2s ease;
         }
         body.adm1-modern-dash .menu-title {
-            font-size: 13px;
+            font-size: 10px;
             font-weight: 800;
-            line-height: 1.4;
+            line-height: 1.2;
             color: var(--text, #0f172a);
+            word-break: break-word;
         }
         body.adm1-modern-dash .menu-desc {
-            font-size: 11px;
-            line-height: 1.5;
-            color: var(--text-muted, #64748b);
+            display: none;
+        }
+        body.adm1-modern-dash .menu-amt {
+            font-size: 10px !important;
+            font-weight: 900;
+            line-height: 1.1;
+        }
+        body.adm1-modern-dash .menu-count-badge {
+            top: 4px;
+            right: 5px;
+            font-size: 9px;
+            padding: 1px 5px;
         }
         body.adm1-modern-dash .menu-amt {
             font-size: 16px;
@@ -1314,20 +1330,20 @@ body.dark .ak-urgent-pill.soon { background: #451a03; color: #fbbf24; border-col
             perspective: none;
         }
         @media (max-width: 480px) {
-            body.adm1-modern-dash .menu-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-            body.adm1-modern-dash .menu-card { min-height: 105px; padding: 12px; gap: 8px; border-radius: 16px; }
-            body.adm1-modern-dash .menu-icon-wrap { width: 38px; height: 38px; min-width: 38px; font-size: 21px; border-radius: 12px; }
-            body.adm1-modern-dash .menu-title { font-size: 12px; }
-            body.adm1-modern-dash .menu-desc { font-size: 10px; }
+            body.adm1-modern-dash .menu-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+            body.adm1-modern-dash .menu-card { min-height: 78px; padding: 8px 4px; gap: 4px; border-radius: 14px; }
+            body.adm1-modern-dash .menu-icon-wrap { width: 30px; height: 30px; min-width: 30px; font-size: 16px; border-radius: 9px; }
+            body.adm1-modern-dash .menu-title { font-size: 9.5px; }
+            body.adm1-modern-dash .menu-desc { display: none; }
             body.adm1-modern-dash .menu-amt { font-size: 14px; }
             body.adm1-modern-dash .hero-dash-card { padding: 15px; border-radius: 18px; }
             body.adm1-modern-dash .hero-sub-grid { gap: 5px; }
             body.adm1-modern-dash .hero-sub-box { padding: 8px 3px; }
         }
         @media (max-width: 360px) {
-            body.adm1-modern-dash .menu-grid { gap: 8px; }
-            body.adm1-modern-dash .menu-card { padding: 10px; min-height: 95px; }
-            body.adm1-modern-dash .menu-icon-wrap { width: 34px; height: 34px; min-width: 34px; font-size: 19px; }
+            body.adm1-modern-dash .menu-grid { gap: 5px; }
+            body.adm1-modern-dash .menu-card { padding: 7px 3px; min-height: 74px; }
+            body.adm1-modern-dash .menu-icon-wrap { width: 28px; height: 28px; min-width: 28px; font-size: 15px; }
         }
         @media (prefers-reduced-motion: reduce) {
             body.adm1-modern-dash .menu-card,
@@ -1842,7 +1858,7 @@ body[data-nsr-view="sm"] #app-view .menu-grid,
 body[data-nsr-view="sm"] #app-view .mem-grid-4{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:6px!important}
 body[data-nsr-view="sm"] #app-view .adm1-clay-card,
 body[data-nsr-view="sm"] #app-view .menu-card,
-body[data-nsr-view="sm"] #app-view .mem-tile-4{padding:6px 4px!important;border-radius:14px!important}
+body[data-nsr-view="sm"] #app-view .mem-tile-4{padding:6px 4px!important;border-radius:14px!important;min-height:0!important}
 body[data-nsr-view="sm"] #app-view .adm1-c-lbl,
 body[data-nsr-view="sm"] #app-view .menu-title,
 body[data-nsr-view="sm"] #app-view .mem-tile-name{font-size:9px!important}
@@ -1853,7 +1869,7 @@ body[data-nsr-view="list"] #app-view .menu-grid,
 body[data-nsr-view="list"] #app-view .mem-grid-4{grid-template-columns:1fr!important;gap:6px!important}
 body[data-nsr-view="list"] #app-view .adm1-clay-card,
 body[data-nsr-view="list"] #app-view .menu-card,
-body[data-nsr-view="list"] #app-view .mem-tile-4{flex-direction:row!important;justify-content:space-between!important;align-items:center!important;padding:8px 12px!important;text-align:left!important}
+body[data-nsr-view="list"] #app-view .mem-tile-4{flex-direction:row!important;justify-content:space-between!important;align-items:center!important;padding:8px 12px!important;text-align:left!important;min-height:0!important}
 body[data-nsr-view="list"] #app-view .mem-tile-4 .nd-thumb{width:38px!important;height:38px!important;flex:none}
 body[data-nsr-view="list"] #app-view .mem-tile-4 .nd-btn{width:auto!important;padding:4px 12px!important}
 body[data-nsr-view="lg"] #app-view .adm1-grid-3,
@@ -2075,6 +2091,18 @@ body.dark .nsr-acct-menu {
 .ak-hero-right { flex: 0 0 112px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
 .ak-hero-dost-img { width: 112px; height: 102px; object-fit: contain; filter: drop-shadow(0 8px 14px rgba(0,0,0,0.45)); transition: transform 0.3s ease; }
 .ak-hero-dost-img:hover { transform: scale(1.06) translateY(-2px); }
+#ak-hero-track #ak-sec-tl {
+  padding: 12px 14px !important; margin: 0 !important;
+  border-radius: 18px !important;
+  display: flex; flex-direction: column; overflow: hidden;
+  min-height: 185px;
+}
+#ak-hero-track #ak-sec-tl .card-title {
+  margin-bottom: 8px !important; flex-shrink: 0;
+}
+#ak-hero-track #ak-sec-tl .nsr-tl {
+  flex: 1; min-height: 0; max-height: 145px; overflow-y: auto; padding-right: 3px; margin: 0 !important;
+}
 .ak-carousel-dots { display: flex; justify-content: center; align-items: center; gap: 6px; margin-top: 6px; }
 .ak-carousel-dot { width: 8px; height: 8px; border-radius: 99px; border: 0; padding: 0; background: rgba(148,163,184,0.45); cursor: pointer; transition: all 0.2s ease; }
 .ak-carousel-dot[aria-selected="true"] { width: 22px; background: #3b82f6; }
@@ -2259,6 +2287,21 @@ body.dark .ak-search-res-item { background: rgba(30, 41, 59, 0.85); color: #e2e8
 body.ak-in-submenu .sync-bar,
 body.ak-in-submenu .ios-datetime-bar,
 body.ak-in-submenu #page-title-bar { display: none !important; }
+@media (max-width: 1023px) {
+  body.ak-in-submenu #bottom-nav,
+  body.ak-in-submenu .bottom-nav { display: none !important; }
+  body.ak-in-submenu .main-content { padding-bottom: 24px !important; }
+  body.ak-in-submenu #nsr-fab-layer .fab-add { bottom: 20px !important; }
+}
+.ak-hdr-icon-btn { position: relative; }
+.ak-hdr-notif-badge {
+  position: absolute; top: -4px; right: -4px; min-width: 17px; height: 17px;
+  padding: 0 4px; border-radius: 99px; background: #ef4444; color: #fff;
+  font-size: 10px; font-weight: 900; line-height: 17px; text-align: center;
+  border: 1.5px solid #1e40af; box-shadow: 0 2px 6px rgba(0,0,0,0.28);
+  pointer-events: none;
+}
+.ak-hdr-notif-badge.hidden { display: none !important; }
 
 /* Transparent Dost image (no black box in Chrome) + dynamic scale */
 #ak-lock-dost-img, .ak-hero-dost-img, .ak-hero-truck-wrap {
@@ -2297,7 +2340,7 @@ body.dark .bn-plus-btn { border-color: #0f172a !important; }
 
 /* Odometer Scrollable Timeline */
 .ak-tl-scroll {
-  max-height: 54vh; overflow-y: auto; padding: 4px 2px 8px;
+  max-height: calc(100dvh - 185px); overflow-y: auto; padding: 4px 2px 8px;
   display: flex; flex-direction: column; gap: 10px;
 }
 .ak-tl-row { display: grid; grid-template-columns: 74px 18px 1fr; align-items: stretch; gap: 6px; }
@@ -2334,7 +2377,8 @@ body.dark .ak-tl-card { background: rgba(30,41,59,0.85); border-color: rgba(56,1
 
 <style id="ak-v5-fixes-css">
 /* Ensure Add Sheet Pop-up opens above Bottom Nav & Header */
-.add-sheet-backdrop { z-index: 10040 !important; }
+.add-sheet-backdrop { z-index: 10040; }
+.modal-backdrop { z-index: 10050; }
 .add-sheet-box { max-height: 86vh !important; overflow-y: auto !important; }
 
 /* Visible 3D Badge & Duotone Icon Packs */
@@ -2456,7 +2500,7 @@ body.dark .ak-dost-svc-card { background: rgba(30,41,59,0.88); border-color: rgb
           <div class="ak-hero-truck-wrap">
             <img src="data:image/webp;base64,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" id="ak-lock-dost-img" alt="TN63BH0639" class="ak-hero-truck-img">
           </div>
-          <div id="ak-splash-cta">
+          <div id="ak-splash-cta" style="display:none;">
             <button type="button" class="ak-get-started-btn" onclick="document.getElementById('ak-splash-cta').style.display='none';document.getElementById('ak-login-panel').style.display='block';">
               <span>Get Started</span><span>→</span>
             </button>
@@ -2465,7 +2509,7 @@ body.dark .ak-dost-svc-card { background: rgba(30,41,59,0.88); border-color: rgb
             </div>
             <div class="ak-dots"><span class="ak-dot on"></span><span class="ak-dot"></span><span class="ak-dot"></span></div>
           </div>
-          <div id="ak-login-panel" class="ak-login-fields" style="display:none;">
+          <div id="ak-login-panel" class="ak-login-fields">
             <div id="ak-login-form-slot"></div>
           </div>
         </div>
@@ -2549,6 +2593,10 @@ body.dark .ak-dost-svc-card { background: rgba(30,41,59,0.88); border-color: rgb
             </span>
             <button type="button" id="ak-hdr-search-btn" class="ak-hdr-icon-btn" title="தேடு" aria-label="Search" onclick="openAkGlobalSearch()">
               <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/></svg>
+            </button>
+            <button type="button" id="ak-hdr-notif-btn" class="ak-hdr-icon-btn" title="அறிவிப்புகள்" aria-label="Notifications" onclick="openAkContextNotifications()">
+              <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+              <span id="ak-hdr-notif-badge" class="ak-hdr-notif-badge hidden">0</span>
             </button>
             <button type="button" id="nsr-account-btn" class="nsr-avatar-btn ak-hdr-avatar" aria-haspopup="dialog" aria-expanded="false" aria-label="Profile &amp; Menu" onclick="akOpenSidebar('full')">A</button>
           </div>
@@ -2640,8 +2688,13 @@ body.dark .ak-dost-svc-card { background: rgba(30,41,59,0.88); border-color: rgb
         <strong>✏️ பில்லை திருத்து (Admin Edit)</strong>
         <button class="close-modal-btn" data-target="edit-bill-modal" style="border:none;background:none;font-size:16px;cursor:pointer;color:var(--text-dark);">✕</button>
       </div>
+      <nav id="eb-spy" class="nsr-scrollspy" style="top:-16px;margin:-4px -4px 10px;" aria-label="Edit Bill Sections">
+        <a class="nsr-spy-link" href="#eb-sec-cust">👤 Customer</a>
+        <a class="nsr-spy-link" href="#eb-sec-items">📦 பொருட்கள்</a>
+        <a class="nsr-spy-link" href="#eb-sec-total">💰 கணக்கு</a>
+      </nav>
       <input type="hidden" id="eb-id">
-      <div class="form-group">
+      <div id="eb-sec-cust" class="form-group" style="scroll-margin-top:52px;">
         <label class="form-label">பில் எண்</label>
         <input type="text" id="eb-no" class="form-input">
       </div>
@@ -2679,13 +2732,13 @@ body.dark .ak-dost-svc-card { background: rgba(30,41,59,0.88); border-color: rgb
           <input type="number" id="eb-days" class="form-input" min="1" oninput="recalcEditBillTotal()">
         </div>
       </div>
-      <div class="form-group">
+      <div id="eb-sec-items" class="form-group" style="scroll-margin-top:52px;">
         <label class="form-label">பொருட்கள் விவரம் (Items)</label>
         <div id="eb-items-wrap">
         </div>
         <button type="button" class="btn btn-soft btn-sm" style="margin-top:4px;" onclick="addEditBillItem()">+ பொருள் சேர்</button>
       </div>
-      <div class="form-grid-2">
+      <div id="eb-sec-total" class="form-grid-2" style="scroll-margin-top:52px;">
         <div class="form-group">
           <label class="form-label">வாடகை மொத்தம் (₹)</label>
           <input type="number" id="eb-total" class="form-input" min="0">
@@ -2912,7 +2965,7 @@ body.dark .ak-dost-svc-card { background: rgba(30,41,59,0.88); border-color: rgb
       </div>
       <div id="st-sec-extra"></div>
       <div style="font-size:12.5px;font-weight:700;margin-bottom:6px;color:var(--primary-deep);">💾 Backup & Restore</div>
-      <div id="nb-sec-total" class="form-grid-2">
+      <div class="form-grid-2">
         <button class="btn btn-soft btn-sm" id="btn-export-json">⬇️ JSON Download</button>
         <label class="btn btn-soft btn-sm" style="cursor:pointer;text-align:center;">⬆️ Restore JSON <input type="file" id="import-json-file" accept=".json" style="display:none;">
         </label>
@@ -4316,8 +4369,8 @@ window.syncFromCloud = async function (manual = false, silentLoginSync = false) 
     if (workerNoteEl) workerNoteEl.textContent = "🔄 Google Sheet-லிருந்து விவரங்கள் பெறப்படுகின்றன...";
     if (manual) showToast("Google Sheet-லிருந்து அப்டேட் செய்யப்படுகிறது...");
     const stoken = getSessionToken();
-    if (!stoken) {
-        if (statusEl) statusEl.textContent = "🔒 Login செய்தபின் Sync ஆகும்";
+    if (!stoken || String(stoken).startsWith("offline_")) {
+        if (statusEl) statusEl.textContent = stoken ? "☁️ Local / Offline Mode" : "🔒 Login செய்தபின் Sync ஆகும்";
         return;
     }
     try {
@@ -4391,7 +4444,8 @@ window.syncFromCloud = async function (manual = false, silentLoginSync = false) 
             if (workerNoteEl) workerNoteEl.textContent = "✅ தயார்! உங்கள் போன் எண் & PIN உள்ளிடவும்.";
             const tEl = $("last-sync-time");
             if (tEl) tEl.textContent = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-            if (!silentLoginSync) navigateTo(currentRoute, false);
+            const isEditingNow = (typeof anyOverlayOpen === "function" && anyOverlayOpen()) || currentRoute === "new-bill" || (typeof currentEditingTripId !== "undefined" && currentEditingTripId !== null);
+            if (!silentLoginSync && !isEditingNow) navigateTo(currentRoute, false);
             if (manual) showToast("✅ அனைத்து கணக்குகளும் அப்டேட் ஆகிவிட்டன!");
         }
     } catch (err) {
@@ -4979,8 +5033,51 @@ document.addEventListener("DOMContentLoaded", () => {
         if (checkLockoutState()) return;
         const u = $("li-user").value.trim(), p = $("li-pass").value;
         $("li-pass").value = "";
+
+        // 1. Instant local hash check first (avoids 3-8s Google Apps Script wait on every login)
+        let matchedAdmin = null;
+        const db = loadDB();
+        const adminList = (db.adminUsers || []).filter(a => a && a.user && a.user.trim());
+        const candidates = adminList.length ? adminList : [db.adminAuth];
+        for (let i = 0; i < candidates.length; i++) {
+            const a = candidates[i];
+            if (a && a.hash && u.toLowerCase() === String(a.user).trim().toLowerCase() && await verifyAdminPass(a, p)) {
+                matchedAdmin = a; break;
+            }
+        }
+        if (matchedAdmin) {
+            localStorage.removeItem(LOCK_KEY);
+            currentUserRole = "admin";
+            currentUserName = matchedAdmin.user.trim();
+            currentUserId = matchedAdmin.id || "admin";
+            if (window.boyReact) window.boyReact("happy");
+            startApp({ sessionToken: "offline_" + uid("s"), expiresAt: Date.now() + 6 * 3600000, skipInitialSync: true });
+            const bgUrl = getCloudCfg().url;
+            if (bgUrl && !bgUrl.includes("000000") && navigator.onLine !== false) {
+                fetch(bgUrl, {
+                    method: "POST",
+                    headers: { "Content-Type": "text/plain;charset=utf-8" },
+                    body: JSON.stringify({ action: "login_admin", user: u, pass: p })
+                }).then(r => r.json()).then(sr => {
+                    if (sr && sr.ok && sr.sessionToken) {
+                        try {
+                            localStorage.setItem(SESSION_KEY, JSON.stringify({ role: currentUserRole, name: currentUserName, id: currentUserId, sessionToken: sr.sessionToken, expiresAt: sr.expiresAt || (Date.now() + 6 * 3600000) }));
+                            if (sr.data && sr.data.bills) {
+                                const isEditingNow = (typeof anyOverlayOpen === "function" && anyOverlayOpen()) || currentRoute === "new-bill" || (typeof currentEditingTripId !== "undefined" && currentEditingTripId !== null);
+                                if (!isEditingNow) syncFromCloud(false, false);
+                            }
+                            const stEl = $("cloud-status-text");
+                            if (stEl) stEl.textContent = "✅ Google Sheet Live Connected";
+                        } catch (err) {}
+                    }
+                }).catch(() => {});
+            }
+            return;
+        }
+
+        // 2. Fallback to Cloud Server login only if local cache didn't match (new device / updated pass)
         const url = getCloudCfg().url;
-        let serverResp = null, serverFailed = false;
+        let serverResp = null;
         if (url && !url.includes("000000") && navigator.onLine !== false) {
             try {
                 const res = await fetch(url, {
@@ -4989,8 +5086,8 @@ document.addEventListener("DOMContentLoaded", () => {
                     body: JSON.stringify({ action: "login_admin", user: u, pass: p })
                 });
                 serverResp = await res.json();
-            } catch (err) { serverFailed = true; }
-        } else { serverFailed = true; }
+            } catch (err) {}
+        }
 
         if (serverResp && serverResp.ok && serverResp.sessionToken) {
             localStorage.removeItem(LOCK_KEY);
@@ -5001,30 +5098,7 @@ document.addEventListener("DOMContentLoaded", () => {
             currentUserName = serverResp.name || u;
             currentUserId = serverResp.id || "adm1";
             if (window.boyReact) window.boyReact("happy");
-            setTimeout(() => startApp({ sessionToken: serverResp.sessionToken, expiresAt: serverResp.expiresAt }), 420);
-            return;
-        }
-
-        let matchedAdmin = null;
-        if (serverFailed || !serverResp) {
-            const db = loadDB();
-            const adminList = (db.adminUsers || []).filter(a => a && a.user && a.user.trim());
-            const candidates = adminList.length ? adminList : [db.adminAuth];
-            for (let i = 0; i < candidates.length; i++) {
-                const a = candidates[i];
-                if (a && a.hash && u.toLowerCase() === String(a.user).trim().toLowerCase() && await verifyAdminPass(a, p)) {
-                    matchedAdmin = a; break;
-                }
-            }
-        }
-
-        if (matchedAdmin) {
-            localStorage.removeItem(LOCK_KEY);
-            currentUserRole = "admin";
-            currentUserName = matchedAdmin.user.trim();
-            currentUserId = matchedAdmin.id || "admin";
-            if (window.boyReact) window.boyReact("happy");
-            setTimeout(() => startApp({ sessionToken: "offline_" + uid("s"), expiresAt: Date.now() + 6 * 3600000 }), 420);
+            startApp({ sessionToken: serverResp.sessionToken, expiresAt: serverResp.expiresAt, skipInitialSync: true });
         } else {
             if (window.boyReact) window.boyReact("no");
             const fails = (lockInfo().fails || 0) + 1;
@@ -5100,7 +5174,7 @@ function startApp(sessMeta) {
     $("btn-settings").style.display = isAdmin() ? "inline-flex" : "none";
     homeMode = isAdmin1() ? "hub" : "nsr"; draftItems = []; billFilter = { q: "", status: "all", from: "", to: "" }; billLimit = 30; custQuery = "";
     akSubTab = "menu"; navigateTo("transport", false);
-    syncFromCloud(false, false);
+    if (!(sessMeta && sessMeta.skipInitialSync)) syncFromCloud(false, false);
     if (isAdmin()) { autoBackup(); setTimeout(nsrBackupReminder, 1500); }
     try {
         const dbL = loadDB();
@@ -5158,6 +5232,8 @@ function updateBackBtn() {
     const isSubView = (currentRoute !== "transport" && currentRoute !== "dashboard") || (currentRoute === "transport" && akSubTab !== "menu");
     const show = isSubView;
     document.body.classList.toggle("ak-in-submenu", isSubView);
+    if (typeof window.updateAkNotifBadge === "function") setTimeout(window.updateAkNotifBadge, 0);
+    if (typeof window.syncAkTlScrollHeights === "function") setTimeout(window.syncAkTlScrollHeights, 60);
     if ($("btn-back")) $("btn-back").classList.toggle("visible", show);
     const bn = document.querySelector(".brand-name");
     const AK_SUB_META = {
@@ -5271,18 +5347,21 @@ const OVERLAY_SELECTORS = [
 function anyOverlayOpen() { return OVERLAY_SELECTORS.some(sel => !!document.querySelector(sel)); }
 // ஒவ்வொரு Back-க்கும் ஒரே ஒரு அடுக்கை மட்டும் மூடும்: + மெனு → சைட்பார் → AK Modal → சாதாரண Modal
 function closeTopOverlay() {
-    if (document.querySelector(OVERLAY_SELECTORS[0])) { if (window.closeAddSheet) window.closeAddSheet(); else document.querySelectorAll(OVERLAY_SELECTORS[0]).forEach(m => m.classList.remove("open")); return true; }
-    if (document.querySelector(OVERLAY_SELECTORS[1])) { if (window.akCloseSidebar) window.akCloseSidebar(); else document.querySelectorAll(OVERLAY_SELECTORS[1]).forEach(m => m.classList.remove("ak-sb-open", "ak-sb-peek")); return true; }
-    const ak = document.querySelectorAll(OVERLAY_SELECTORS[2]);
-    if (ak.length) { ak[ak.length - 1].classList.remove("open"); return true; }
-    const mods = Array.from(document.querySelectorAll(OVERLAY_SELECTORS[3]));
-    if (mods.length) {
-        let top = mods[0], tz = -1;
-        mods.forEach(m => { const z = parseInt(m.style.zIndex || getComputedStyle(m).zIndex || "0", 10) || 0; if (z >= tz) { tz = z; top = m; } });
+    const allOpen = Array.from(document.querySelectorAll(OVERLAY_SELECTORS.join(", ")));
+    if (!allOpen.length) return false;
+    let top = allOpen[0], tz = -1;
+    allOpen.forEach(m => {
+        const z = parseInt(m.style.zIndex || getComputedStyle(m).zIndex || "0", 10) || 0;
+        if (z >= tz) { tz = z; top = m; }
+    });
+    if (top.matches(OVERLAY_SELECTORS[0])) {
+        if (window.closeAddSheet) window.closeAddSheet(); else top.classList.remove("open");
+    } else if (top.matches(OVERLAY_SELECTORS[1])) {
+        if (window.akCloseSidebar) window.akCloseSidebar(); else top.classList.remove("ak-sb-open", "ak-sb-peek");
+    } else {
         top.classList.remove("open");
-        return true;
     }
-    return false;
+    return true;
 }
 let exitArmed = false, exitTimer = null;
 function atAppHome() { return currentRoute === "transport" && akSubTab === "menu" && !anyOverlayOpen(); }
@@ -5338,12 +5417,16 @@ window.addEventListener("popstate", function (event) {
 
 window._akTopModalZ = window._akTopModalZ || 10100;
 function syncModalStackZ() {
-    document.querySelectorAll(".modal-backdrop, .ak-modal-ov").forEach(el => {
+    document.querySelectorAll(".modal-backdrop, .ak-modal-ov, .add-sheet-backdrop").forEach(el => {
         if (el.dataset.keepZ === "1") return;
         if (el.classList.contains("open")) {
-            if (!el.dataset.akZOpen) { el.dataset.akZOpen = "1"; el.style.zIndex = String(++window._akTopModalZ); }
+            if (!el.dataset.akZOpen) {
+                el.dataset.akZOpen = "1";
+                el.style.setProperty("z-index", String(++window._akTopModalZ), "important");
+            }
         } else if (el.dataset.akZOpen) {
-            delete el.dataset.akZOpen; el.style.zIndex = "";
+            delete el.dataset.akZOpen;
+            el.style.removeProperty("z-index");
         }
     });
 }
@@ -5454,6 +5537,127 @@ function getReminders(db, includeAk = false) {
     return out;
 }
 
+window.getAkContextNotifications = function () {
+    const db = loadDB();
+    const route = typeof currentRoute !== "undefined" ? currentRoute : "transport";
+    const sub = typeof akSubTab !== "undefined" ? akSubTab : "menu";
+    const t = today(), d3 = addDays(t, 3), d30 = addDays(t, 30);
+    const items = [];
+    const add = (icon, title, subText, tone, actionJs) => items.push({ icon, title, sub: subText || "", tone: tone || "blue", actionJs: actionJs || "" });
+
+    if (route === "transport") {
+        const trips = typeof getAkTrips === "function" ? getAkTrips() : (db.akTrips || []);
+        if (sub === "trips" || sub === "nsr" || sub === "own" || sub === "akbills" || sub === "akcust" || sub === "menu") {
+            const pend = trips.filter(tr => {
+                if (sub === "nsr") return (tr.tripCategory === "nsr" || tr.payMethod === "NSR") && tr.payMethod !== "Cash" && tr.payMethod !== "GPay";
+                return tr.payMethod === "Pending";
+            });
+            pend.slice(0, 8).forEach(tr => {
+                const amt = Math.max(0, Number(tr.rentAmount || 0) + Number(tr.nsrRent || 0) + Number(tr.tollCharge || 0) - Number(tr.discount || 0));
+                add("⏳", `${tr.customerName || "கஸ்டமர்"} — ₹${amt.toLocaleString("en-IN")}`, `${fmtD(tr.date)} • ${typeof tripRouteText === "function" ? tripRouteText(tr) : (tr.toLoc || "")}`, "amber", `closeModal('day-details-modal');openAkTripDetailModal(${tr.id})`);
+            });
+            trips.forEach(tr => {
+                const nd = normalizeDate(tr.date);
+                if (nd >= t && nd <= d3) {
+                    const diff = dayDiff(t, nd);
+                    add("🚚", `${diff === 0 ? "இன்று டிரிப்" : `இன்னும் ${diff} நாளில்`}: ${tr.customerName || "-"}`, `${fmtD(nd)} • ${tr.fromLoc || ""} ➔ ${tr.toLoc || ""}`, diff === 0 ? "red" : "blue", `closeModal('day-details-modal');openAkTripDetailModal(${tr.id})`);
+                }
+            });
+        }
+        if (sub === "km" || sub === "menu") {
+            (db.akDailyKm || []).filter(k => !k.endKm || Number(k.endKm) <= 0).slice(0, 5).forEach(k => {
+                add("🛣️", `End KM போடவில்லை (${fmtD(k.date)})`, `Start: ${k.startKm || 0} KM`, "amber", `closeModal('day-details-modal');akSubTab='km';renderTrips($('app-view'))`);
+            });
+        }
+        if (sub === "diesel" || sub === "menu") {
+            const unlinked = (db.akDieselLogs || []).filter(d => !d.linkedTripId);
+            if (unlinked.length) {
+                const sumD = unlinked.reduce((s, d) => s + Number(d.cost || 0), 0);
+                add("⛽", `${unlinked.length} டீசல் பதிவு டிரிப்பில் இணைக்கப்படவில்லை`, `மொத்தம்: ₹${Math.round(sumD).toLocaleString("en-IN")}`, "amber", `closeModal('day-details-modal');akSubTab='diesel';renderTrips($('app-view'))`);
+            }
+        }
+        if (sub === "docs" || sub === "maint" || sub === "menu") {
+            const vDocs = typeof getVehicleDocs === "function" ? getVehicleDocs() : (db.akVehicleDocs || {});
+            Object.entries(vDocs).forEach(([k, v]) => {
+                if (v && v.expiry && normalizeDate(v.expiry) <= d30) {
+                    const exp = normalizeDate(v.expiry);
+                    const isOver = exp < t;
+                    add("📄", `${v.label || k} ${isOver ? "காலாவதியாகிவிட்டது!" : "விரைவில் முடிகிறது"}`, `தேதி: ${fmtD(exp)}`, isOver ? "red" : "amber", `closeModal('day-details-modal');akSubTab='docs';renderTrips($('app-view'))`);
+                }
+            });
+            if (typeof getDostMaintState === "function") {
+                const ms = getDostMaintState(db);
+                (ms.items || []).filter(m => m.status === "due" || m.status === "soon").forEach(m => {
+                    add("🔧", `${m.name} (${m.status === "due" ? "சர்வீஸ் நேரம்!" : "விரைவில் சர்வீஸ்"})`, m.hint || "", m.status === "due" ? "red" : "amber", `closeModal('day-details-modal');akSubTab='maint';renderTrips($('app-view'))`);
+                });
+            }
+        }
+        if (sub === "hired") {
+            (db.akHiredVehicles || []).filter(h => Number(h.pending || 0) > 0).forEach(h => {
+                add("🚕", `${h.vehicleName || h.ownerName} — பாக்கி ₹${h.pending}`, h.phone || "", "amber", "");
+            });
+        }
+        if (sub === "akpur") {
+            (db.akPurchases || []).filter(p => p.payMethod === "Pending").slice(0, 6).forEach(p => {
+                add("🛒", `${p.item || p.shopName || "கொள்முதல்"} — ₹${p.amount || 0} Pending`, fmtD(p.date), "amber", "");
+            });
+        }
+    } else if (route === "inventory" || route === "exchange" || route === "repairing" || route === "purchases") {
+        const lowLim = Number((db.settings && db.settings.lowStock) || 2);
+        if (route === "inventory") {
+            (db.inventory || []).filter(it => Number(it.qty || 0) <= lowLim).slice(0, 8).forEach(it => {
+                add("📦", `குறைந்த ஸ்டாக்: ${it.name}`, `மீதி: ${it.qty || 0}`, "amber", "");
+            });
+        }
+        if (route === "repairing") {
+            (db.repairs || []).filter(r => r.status !== "Returned" && r.status !== "Done").slice(0, 8).forEach(r => {
+                add("🛠️", `ரிப்பேர் நிலுவை: ${r.item || r.name || "-"}`, `${r.shopName || ""} • ${fmtD(r.date)}`, "amber", "");
+            });
+        }
+        if (route === "exchange") {
+            (db.exchanges || []).filter(x => x.status !== "Settled" && x.payMethod === "Pending").slice(0, 8).forEach(x => {
+                add("🤝", `${x.shopName || "-"} — ₹${x.amount || 0} நிலுவை`, fmtD(x.date), "amber", "");
+            });
+        }
+        if (route === "purchases") {
+            const d15 = addDays(t, 15);
+            (db.purchases || []).filter(p => p.validityDate && p.validityDate >= t && p.validityDate <= d15).forEach(p => {
+                add("🛡️", `Warranty முடியப் போகிறது: ${p.name}`, `${fmtD(p.validityDate)} • ${p.shopName || "-"}`, "amber", "");
+            });
+        }
+    } else {
+        getReminders(db, route === "dashboard").forEach(r => {
+            const act = r.billId ? `closeModal('day-details-modal');viewBill('${r.billId}')` : "";
+            add(r.kind === "overdue" ? "⚠️" : (r.kind === "due" ? "📥" : "🔔"), r.text, "", r.kind === "overdue" ? "red" : (r.kind === "due" ? "amber" : "blue"), act);
+        });
+    }
+    return items;
+};
+window.updateAkNotifBadge = function () {
+    const b = $("ak-hdr-notif-badge");
+    if (!b) return;
+    try {
+        const cnt = window.getAkContextNotifications ? window.getAkContextNotifications().length : 0;
+        b.textContent = cnt > 99 ? "99+" : String(cnt);
+        b.classList.toggle("hidden", cnt <= 0);
+    } catch (e) {}
+};
+window.openAkContextNotifications = function () {
+    const items = window.getAkContextNotifications ? window.getAkContextNotifications() : [];
+    const titleEl = $("ddm-title"), bodyEl = $("ddm-body");
+    if (!titleEl || !bodyEl) return;
+    const pageTitle = (document.querySelector(".brand-name") || {}).textContent || "அறிவிப்புகள்";
+    titleEl.textContent = `🔔 ${pageTitle} — அறிவிப்புகள் (${items.length})`;
+    bodyEl.innerHTML = items.length ? items.map(it => {
+        const border = it.tone === "red" ? "#fca5a5" : (it.tone === "amber" ? "#fcd34d" : "#bfdbfe");
+        const bg = it.tone === "red" ? "#fef2f2" : (it.tone === "amber" ? "#fffbeb" : "var(--bg-soft)");
+        return `<div class="list-card" style="padding:10px 12px;margin-bottom:8px;border-left:4px solid ${border};background:${bg};${it.actionJs ? "cursor:pointer;" : ""}" ${it.actionJs ? `onclick="${it.actionJs}"` : ""}>
+            <div style="font-weight:800;font-size:13px;color:var(--text-dark);">${it.icon} ${esc(it.title)}</div>
+            ${it.sub ? `<div class="muted" style="font-size:11.5px;margin-top:3px;">${esc(it.sub)}</div>` : ""}
+        </div>`;
+    }).join("") : `<div class="empty-state">✅ இந்தப் பக்கத்தில் புதிய அறிவிப்புகள் எதுவும் இல்லை!</div>`;
+    openModal("day-details-modal");
+};
 window.shareDailyRemindersWA = function () {
     const rems = getReminders(loadDB());
     if (!rems.length) return showToast("நினைவூட்டல்கள் எதுவும் இல்லை!");
@@ -5976,7 +6180,7 @@ window.hapticTap = function (ms = 14) {
 window.openAddSheet = function () {
     hapticTap(15);
     const wrap = document.querySelector(".add-sheet-backdrop");
-    if (wrap) { wrap.classList.add("open"); }
+    if (wrap) { wrap.classList.add("open"); if (typeof syncModalStackZ === "function") syncModalStackZ(); }
 };
 window.closeAddSheet = function () {
     const wrap = document.querySelector(".add-sheet-backdrop");
@@ -6145,7 +6349,7 @@ window.mountGlobalFab = function (title, onClickFn) {
 };
 window.wrapListPageWithFab = function (el, sheetTitle) {
     if (!el) return;
-    const firstCard = el.querySelector(".card");
+    const firstCard = el.querySelector("#tripFormCard") || el.querySelector(".card");
     if (!firstCard || firstCard.dataset.sheetWrapped) return;
     firstCard.dataset.sheetWrapped = "1";
     const fl = $("nsr-fab-layer") || el;
@@ -6201,12 +6405,12 @@ function renderOrderedMenu(cards, orderArr, moveFnName, editMode) {
     Object.keys(map).forEach(k => ordered.push(map[k]));
     return `<div style="display:flex;justify-content:flex-end;margin-bottom:6px;"><button type="button" class="btn btn-soft btn-sm" style="padding:3px 9px;font-size:10.5px;border-radius:99px;" onclick="cycleNsrViewMode()">${typeof nsrViewBtnLabel === "function" ? nsrViewBtnLabel() : "📐 Auto"}</button></div><div class="menu-grid">${ordered.map((c, idx) => `
         <div class="menu-card" style="position:relative;" ${editMode ? "" : `onclick="${c.click}"`}>
-            ${editMode ? `<div style="position:absolute;top:5px;right:5px;display:flex;gap:3px;">
-                <button type="button" class="btn btn-soft btn-sm" style="padding:2px 6px;font-size:11px;" onclick="openMenuCardEdit('${c.key}')">✏️</button>
-                ${idx > 0 ? `<button type="button" class="btn btn-soft btn-sm" style="padding:2px 6px;font-size:11px;" onclick="${moveFnName}('${c.key}',-1)">⬆️</button>` : ""}
-                ${idx < ordered.length - 1 ? `<button type="button" class="btn btn-soft btn-sm" style="padding:2px 6px;font-size:11px;" onclick="${moveFnName}('${c.key}',1)">⬇️</button>` : ""}
+            ${editMode ? `<div style="position:absolute;top:5px;right:5px;display:flex;gap:3px;z-index:5;">
+                <button type="button" class="btn btn-soft btn-sm" style="padding:2px 6px;font-size:11px;" onclick="event.stopPropagation();openMenuCardEdit('${c.key}')">✏️</button>
+                ${idx > 0 ? `<button type="button" class="btn btn-soft btn-sm" style="padding:2px 6px;font-size:11px;" onclick="event.stopPropagation();${moveFnName}('${c.key}',-1)">⬆️</button>` : ""}
+                ${idx < ordered.length - 1 ? `<button type="button" class="btn btn-soft btn-sm" style="padding:2px 6px;font-size:11px;" onclick="event.stopPropagation();${moveFnName}('${c.key}',1)">⬇️</button>` : ""}
             </div>` : ""}
-            ${c.count !== undefined ? `<span class="menu-count-badge">${esc(String(c.count))}</span>` : ""}
+            ${!editMode && c.count !== undefined ? `<span class="menu-count-badge">${esc(String(c.count))}</span>` : ""}
             <div class="menu-icon-wrap" style="${c.bg ? `background:${c.bg};` : ""}">${c.icon}</div>
             <div class="menu-title">${esc(c.title)}</div>
             ${c.amount !== undefined ? `<div class="menu-amt">${esc(String(c.amount))}</div>` : `<div class="menu-desc">${esc(c.desc)}</div>`}
@@ -7399,7 +7603,7 @@ function mergeCustomerBillItems(items, defDays, ignoreRate = false) {
     return sortItemsByPreset(Array.from(map.values()));
 }
 window.shareWAOutpass = function (id) {
-    const b = loadDB().bills.find(x => x.id === id);
+    const b = loadDB().bills.find(x => String(x.id) === String(id));
     if (!b) return;
     const lines = mergeCustomerBillItems(b.items, b.days, true).map(it => `* ${it.name} : ${pad(it.qty)}`).join("\n");
     const txt = `*📌${fmtD(b.givenDate)} அன்று கொடுக்கப்பட்டவை:*\n\n*${b.customerName} (${b.place || "-"}):*\n${lines}\n\n_(Bill: ${b.billNo} - NEW SELVAM RADIOS)_`;
@@ -8244,7 +8448,7 @@ function renderNewBill(el) { setTimeout(() => { if (window.initNsrScrollspy) ini
                 </div>
                 <div id="nb-op-logs-wrap" style="margin-top:6px;"></div>
             </div>
-            <div class="form-grid-2">
+            <div id="nb-sec-total" class="form-grid-2" style="scroll-margin-top:64px;">
                 <div class="form-group"><label class="form-label">💵 பேசிய மொத்த தொகை (Auto Discount)</label><input type="number" id="nb-final-amt" class="form-input" min="0" placeholder="உதா: 5500" oninput="onNbFinalAmt(this.value)"></div>
                 <div class="form-group"><label class="form-label">🏷️ தள்ளுபடி / Discount (₹)</label><input type="number" id="nb-discount" class="form-input" value="0" min="0" oninput="onNbDiscountInput()"></div>
             </div>
@@ -9184,7 +9388,7 @@ window.activatePreBooking = function (id) {
 /* Payments */
 window.openPay = function (id) {
     if (!isAdmin()) return showToast("அட்மின் மட்டும் இதைச் செய்ய முடியும்!");
-    const b = loadDB().bills.find(x => x.id === id);
+    const b = loadDB().bills.find(x => String(x.id) === String(id));
     if (!b) return;
     $("pm-id").value = id; $("pm-date").value = today(); $("pm-note").value = ""; $("pm-method").value = "Cash";
     $("pay-modal-title").textContent = "💰 " + b.billNo + " - " + b.customerName;
@@ -9379,7 +9583,7 @@ window.markOutsideRet = function (billId, itemIdx) {
 };
 window.openEditBill = function (id) {
     if (!isAdmin()) return showToast("அட்மின் மட்டும் இதைச் செய்ய முடியும்!");
-    const b = loadDB().bills.find(x => x.id === id);
+    const b = loadDB().bills.find(x => String(x.id) === String(id));
     if (!b) return;
     $("eb-id").value = b.id; $("eb-no").value = b.billNo; $("eb-name").value = b.customerName; $("eb-phone").value = b.phone;
     $("eb-place").value = b.place; if ($("eb-delivery")) $("eb-delivery").value = b.deliveryDate || ""; $("eb-given").value = b.givenDate; $("eb-expected").value = b.expectedReturn;
@@ -9389,10 +9593,11 @@ window.openEditBill = function (id) {
     window.editBillItems = editBillItems;
     renderEditBillItems();
     $("edit-bill-modal").classList.add("open");
+    if (window.initNsrScrollspy) initNsrScrollspy("eb-spy");
 };
 window.saveEditedBill = function () {
     if (!isAdmin()) return;
-    const db = loadDB(), b = db.bills.find(x => x.id === $("eb-id").value);
+    const db = loadDB(), b = db.bills.find(x => String(x.id) === String($("eb-id").value));
     if (!b) return;
     const newNo = $("eb-no").value.trim();
     if (!newNo) return showToast("பில் எண் தேவை!");
@@ -9610,13 +9815,13 @@ window.viewBill = function (id, mode = "full") {
 };
 
 window.shareBill = function (id) {
-    const b = loadDB().bills.find(x => x.id === id);
+    const b = loadDB().bills.find(x => String(x.id) === String(id));
     if (!b) return;
     CommonShare.whatsApp(b.phone, formatBillWAText(b));
 };
 
 window.remindBill = function (id) {
-    const b = loadDB().bills.find(x => x.id === id);
+    const b = loadDB().bills.find(x => String(x.id) === String(id));
     if (!b) return;
     const txt = `*🔔 நினைவூட்டல் - NEW SELVAM RADIOS*\nவணக்கம் *${b.customerName}*,\nபில் எண்: *${b.billNo}*\n` +
         (b.status === "out" ? `திரும்ப ஒப்படைக்க வேண்டிய தேதி: *${fmtD(b.expectedReturn)}*\n` : ``) +
@@ -15256,7 +15461,7 @@ window.openAkCustomerHistoryModal = function (custKey, monthFilter = "") {
                 <div class="list-top">
                     <div>
                         <span class="badge badge-blue">${fmtD(t.date)}</span> <span class="badge badge-amber">${esc(t.tripType || "Drop")}</span>
-                        <div class="muted" style="margin-top:2px;">📍 ${esc(tripRouteText(t))}${t.totalKm > 0 ? ` • 🛣️ ${t.totalKm} KM` : ""}</div>
+                        <div class="muted" style="margin-top:2px;">📍 ${esc(tripRouteText(t))}${(window.akActualVehicleKm ? window.akActualVehicleKm(t) : Number(t.vehicleKm || t.totalKm || 0)) > 0 ? ` • 🛣️ ${(window.akActualVehicleKm ? window.akActualVehicleKm(t) : Number(t.vehicleKm || t.totalKm || 0))} KM` : ""}</div>
                         ${disc > 0 ? `<div class="muted" style="color:#dc2626;font-size:11px;">🏷️ தள்ளுபடி: -₹${disc}</div>` : ""}
                         ${t.tripNote ? `<div class="muted" style="font-size:11px;">📝 ${esc(t.tripNote)}</div>` : ""}
                     </div>
@@ -15322,10 +15527,10 @@ function renderTrips(el) {
         const todayIncome = sumArr(trips.filter(t => normalizeDate(t.date) === todayStr && t.payMethod !== "Own Use" && !isOutsideRentalTrip(t)), t => t.rentAmount || 0);
         const todayDiesel = sumArr((db.akDieselLogs || []).filter(d => d.date === todayStr), d => d.cost || 0) + sumArr(trips.filter(t => normalizeDate(t.date) === todayStr), t => (t.dieselCost || 0) + (t.outsideVehicleCost || 0)) + sumArr((db.akDailyKm || []).filter(k => k.date === todayStr), k => k.dieselCost || 0);
         const todayDailyKm = sumArr((db.akDailyKm || []).filter(k => k.date === todayStr), k => k.totalKm || 0);
-        const todayTripKm = sumArr(trips.filter(t => normalizeDate(t.date) === todayStr), t => t.totalKm || 0);
+        const todayTripKm = sumArr(trips.filter(t => normalizeDate(t.date) === todayStr), t => (window.akActualVehicleKm ? window.akActualVehicleKm(t) : Number(t.vehicleKm || t.totalKm || 0)));
         const todayKm = todayDailyKm > 0 ? todayDailyKm : todayTripKm;
         const allDailyKm = sumArr(db.akDailyKm || [], k => k.totalKm || 0);
-        const allTripKm = sumArr(trips, t => t.totalKm || 0);
+        const allTripKm = sumArr(trips, t => (window.akActualVehicleKm ? window.akActualVehicleKm(t) : Number(t.vehicleKm || t.totalKm || 0)));
         const totalKmAll = allDailyKm > 0 ? allDailyKm : allTripKm;
         const pendingAmt = sumArr(trips.filter(t => (t.payMethod || "Cash") === "Pending" && !isOutsideRentalTrip(t)), t => Math.max(0, (t.rentAmount || 0) + (t.nsrRent || 0) + (t.tollCharge || 0) - (t.discount || 0)));
         const totalRent = sumArr(trips.filter(t => t.payMethod !== "Own Use" && !isOutsideRentalTrip(t)), t => Math.max(0, (t.rentAmount || 0) - (t.discount || 0)));
@@ -15483,7 +15688,7 @@ function renderTrips(el) {
             ${kmTab === "daily" ? `<div id="dailyKmList"></div>` : `
                 ${tripKms.length ? tripKms.map(t => `<div class="list-card" style="padding:10px 12px;margin-bottom:7px;cursor:pointer;" onclick="openAkTripDetailModal(${t.id})"><div class="list-top">
                     <div style="min-width:0;"><b>${esc(t.customerName)}</b> <span class="badge badge-blue">${fmtD(t.date)}</span><div class="muted">📍 ${esc(tripRouteText(t))}</div></div>
-                    <div style="text-align:right;white-space:nowrap;">${(t.totalKm || 0) > 0 ? `<b>${t.totalKm} KM</b>${t.vehicleKm > t.totalKm ? `<div class="muted" style="font-size:11px;">வண்டி: ${t.vehicleKm}</div>` : ""}` : `<span class="badge badge-amber">⏳ KM இல்லை</span>`}</div>
+                    <div style="text-align:right;white-space:nowrap;">${(() => { const vKm = akActualVehicleKm(t); return vKm > 0 ? `<b>${vKm} KM</b>${t.totalKm > 0 && t.totalKm < vKm ? `<div class="muted" style="font-size:11px;">பில்: ${t.totalKm} KM</div>` : ""}` : `<span class="badge badge-amber">⏳ KM இல்லை</span>`; })()}</div>
                 </div></div>`).join("") : '<div class="muted">டிரிப் KM பதிவுகள் இல்லை.</div>'}
             `}
         </div>`;
@@ -15491,7 +15696,7 @@ function renderTrips(el) {
         const _linkedTripIds = new Set((db.akDieselLogs || []).map(d => String(d.linkedTripId || '')).filter(Boolean));
         const totDieselAmt = sumArr(db.akDieselLogs || [], d => d.cost || 0) + sumArr(trips.filter(t => !t.linkedDieselId && !_linkedTripIds.has(String(t.id))), t => t.dieselCost || 0) + sumArr(db.akDailyKm || [], k => k.dieselCost || 0);
         const totDieselLit = sumArr(db.akDieselLogs || [], d => d.litres || 0) + sumArr(db.akDailyKm || [], k => k.dieselLitres || 0);
-        const totKmAll = sumArr(db.akDailyKm || [], k => k.totalKm || 0) || sumArr(trips, t => t.totalKm || 0);
+        const totKmAll = sumArr(db.akDailyKm || [], k => k.totalKm || 0) || sumArr(trips, t => (window.akActualVehicleKm ? window.akActualVehicleKm(t) : Number(t.vehicleKm || t.totalKm || 0)));
         const costPerKm = (totKmAll > 0 && totDieselAmt > 0) ? (totDieselAmt / totKmAll).toFixed(1) : "-";
         bodyHtml = `
         <div class="stat-grid">
@@ -15526,6 +15731,12 @@ function renderTrips(el) {
         bodyHtml = `${isNsrTab && typeof window.akNsrBoardHTML === "function" ? window.akNsrBoardHTML() : ""}${isOwnTab && typeof window.akOwnBoardHTML === "function" ? window.akOwnBoardHTML() : ""}
         <div class="card" id="tripFormCard">
             <div class="card-title"><span id="tripFormTitle">${isNsrTab ? "⚡ புதிய NSR பொருள் வண்டி டிரிப்" : (isOwnTab ? "🏠 புதிய ஓன் யூஸ் (சொந்த வேலை) டிரிப்" : "➕ புதிய தனி வண்டி வாடகை டிரிப்")}</span></div>
+            <nav id="ak-trip-spy" class="nsr-scrollspy" style="top:-14px;margin:0 -2px 10px;" aria-label="Trip Form Sections">
+                <a class="nsr-spy-link" href="#ak-sec-cust">👤 Customer</a>
+                <a class="nsr-spy-link" href="#ak-sec-items">📦 பொருள் &amp; KM</a>
+                <a class="nsr-spy-link" href="#ak-sec-total">💰 கணக்கு</a>
+            </nav>
+            <div id="ak-sec-cust" style="scroll-margin-top:52px;"></div>
             ${(() => {
                 const regs = (db.settings.akRegulars || []).filter(r => r.isRegular);
                 if (!regs.length) return "";
@@ -15560,6 +15771,7 @@ function renderTrips(el) {
                     ${(db.akHiredVehicles || []).map(hv => `<option value="${sid(hv.id)}">${esc(hv.vehicleName ? hv.vehicleName + " - " + hv.ownerName : hv.ownerName)}${hv.vehicleModel ? " (" + esc(hv.vehicleModel) + ")" : ""}${hv.vehicleNo ? " • " + esc(hv.vehicleNo) : ""}</option>`).join("")}
                 </select>
             </div>
+            <div id="ak-sec-items" style="scroll-margin-top:52px;"></div>
             <div id="trip-km-wrap" class="form-grid-3">
                 <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
                     <button type="button" class="btn btn-soft btn-sm" style="flex:1;" onclick="akOpenKmLinkPicker()">🛣️ KM இணை (Odometer)</button>
@@ -15576,7 +15788,7 @@ function renderTrips(el) {
                 <div class="form-group"><label class="form-label">⚡ NSR பொருள் வாடகை (₹)</label><input type="number" id="tripNsrRent" class="form-input" placeholder="0"></div>
             </div>
             <div id="tripNsrOutsideWrap" style="margin-bottom:8px;"></div>
-            <div class="form-grid-3">
+            <div id="ak-sec-total" class="form-grid-3" style="scroll-margin-top:52px;">
                 <div class="form-group"><label class="form-label">டோல்கேட் (₹)</label><input type="number" id="tollCharge" class="form-input" placeholder="0"></div>
                 <div class="form-group"><label class="form-label">டீசல் செலவு (₹)</label><input type="number" id="dieselCost" class="form-input" placeholder="0"></div>
                 <div class="form-group"><label class="form-label">💵 பேசிய தொகை (Auto Disc)</label><input type="number" id="tripFinalAmt" class="form-input" placeholder="ரவுண்ட் தொகை" min="0" oninput="onAkTripFinalAmt(this.value)"></div>
@@ -15915,7 +16127,7 @@ function renderTrips(el) {
             ${dates.length === 0 ? '<div class="empty-state">பதிவுகள் இல்லை.</div>' : dates.map(dt => {
                 const kmRow = (db.akDailyKm || []).find(k => normalizeDate(k.date) === dt);
                 const dTrips = trips.filter(t => normalizeDate(t.date) === dt);
-                const tripKm = sumArr(dTrips, t => t.totalKm || 0);
+                const tripKm = sumArr(dTrips, t => (window.akActualVehicleKm ? window.akActualVehicleKm(t) : Number(t.vehicleKm || t.totalKm || 0)));
                 const totKm = (kmRow && kmRow.totalKm > 0) ? kmRow.totalKm : tripKm;
                 const dInfo = getAkDateDiesel(db, trips, dt);
                 const mil = (totKm > 0 && dInfo.litres > 0) ? (totKm / dInfo.litres).toFixed(1) + " km/L" : "-";
@@ -15970,7 +16182,7 @@ function renderTrips(el) {
 
     if (akSubTab === "km") { renderDailyKmList(); }
     if (akSubTab === "diesel") { renderDieselFillList(); }
-    if (akSubTab === "trips" || akSubTab === "nsr" || akSubTab === "own") { renderTripList(); }
+    if (akSubTab === "trips" || akSubTab === "nsr" || akSubTab === "own") { renderTripList(); if (window.initNsrScrollspy) initNsrScrollspy("ak-trip-spy"); }
     if (akSubTab === "maint") { if (typeof renderAkMaintV2 === "function") renderAkMaintV2(); else renderMaintList(); }
     if (akSubTab === "akpur") { renderAkPurList(); }
     if (akSubTab === "akcal") { renderAkCalendar(); }
@@ -16313,7 +16525,7 @@ window.renderDieselFillList = function() {
                 <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
                     <div style="min-width:0;flex:1;">
                         <div style="font-weight:900;font-size:13.5px;"><span class="badge badge-green">🚚 டிரிப் டீசல்</span> ${esc(t.customerName)}</div>
-                        <div class="muted" style="font-size:11.5px;margin-top:2px;">${esc(tripRouteText(t))}${t.totalKm > 0 ? ` • ${t.totalKm} KM` : ""}</div>
+                        <div class="muted" style="font-size:11.5px;margin-top:2px;">${esc(tripRouteText(t))}${(window.akActualVehicleKm ? window.akActualVehicleKm(t) : Number(t.vehicleKm || t.totalKm || 0)) > 0 ? ` • ${(window.akActualVehicleKm ? window.akActualVehicleKm(t) : Number(t.vehicleKm || t.totalKm || 0))} KM` : ""}</div>
                     </div>
                     <div style="text-align:right;flex-shrink:0;">
                         <div style="font-weight:900;font-size:14px;">₹${t.dieselCost}</div>
@@ -16474,6 +16686,38 @@ window.parseWATrips = function() {
         db.akTrips = trips; try { localStorage.setItem('ak_trips', JSON.stringify(trips)); } catch (e) {}
         saveDB(db); showToast(`✅ ${count} டிரிப்கள் சேமிக்கப்பட்டன!`); $("wa-trip-text").value = ""; renderTripList();
     } else showToast("❌ டெக்ஸ்ட் ஃபார்மேட் சரியாகப் புரியவில்லை.");
+};
+window.syncAkTlScrollHeights = function () {
+    try {
+        const tlCard = document.querySelector("#ak-hero-track #ak-sec-tl");
+        const s2Card = document.querySelector("#ak-hero-track .ak-hero-slide:nth-child(2) .hero-dash-card");
+        if (tlCard && s2Card && s2Card.offsetHeight > 120) {
+            tlCard.style.height = s2Card.offsetHeight + "px";
+            const tlList = tlCard.querySelector(".nsr-tl");
+            if (tlList) tlList.style.maxHeight = "none";
+        }
+        const vh = window.innerHeight || document.documentElement.clientHeight || 700;
+        const bottomPad = document.body.classList.contains("ak-in-submenu") ? 24 : 76;
+        document.querySelectorAll(".ak-tl-scroll").forEach(el => {
+            const top = el.getBoundingClientRect().top;
+            if (top > 0 && top < vh - 120) {
+                const avail = Math.max(220, Math.floor(vh - top - bottomPad));
+                el.style.maxHeight = avail + "px";
+            }
+        });
+    } catch (e) {}
+};
+window.addEventListener("resize", function () { if (window.syncAkTlScrollHeights) window.syncAkTlScrollHeights(); });
+window.akActualVehicleKm = function(t) {
+    if (!t) return 0;
+    const s = Number(t.startKm || 0), e = Number(t.endKm || 0);
+    const odo = (s > 0 && e > s) ? Math.round((e - s) * 10) / 10 : 0;
+    const v = Number(t.vehicleKm || 0);
+    const tot = Number(t.totalKm || 0);
+    if (odo > 0) return Math.max(odo, v);
+    if (v > tot) return v;
+    if (t.emptyReturn && (t.tripType === "Drop" || t.tripType === "Return") && tot > 0) return Math.round(tot * 2 * 10) / 10;
+    return Math.max(v, tot);
 };
 window.saveTrip = function() {
     let trips = getAkTrips();
@@ -16656,8 +16900,10 @@ window.editTrip = function(id) {
     if ($('tripDriver')) $('tripDriver').value = trip.driverName || "";
     if ($('tripCrewCount')) $('tripCrewCount').value = trip.crewCount || "";
     $('saveTripBtn').innerText = "Update Changes"; $('cancelEditTripBtn').style.display = "inline-block";
-    $('tripFormCard').scrollIntoView({ behavior: 'smooth' });
- openAddSheet();
+    openAddSheet();
+    const sheetBox = document.querySelector('.add-sheet-box');
+    if (sheetBox) sheetBox.scrollTop = 0;
+    $('tripFormCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
 };
 window.deleteTrip = function(id) {
     if (!ask("இந்த டிரிப் பதிவை குப்பைத் தொட்டிக்கு நகர்த்த வேண்டுமா?")) return;
@@ -16918,9 +17164,9 @@ window.shareAkDailyReport = function(dt) {
     const kmRow = (db.akDailyKm || []).find(k => normalizeDate(k.date) === dt);
     const dTrips = trips.filter(t => normalizeDate(t.date) === dt);
     const dInfo = getAkDateDiesel(db, trips, dt);
-    const totKm = (kmRow && kmRow.totalKm > 0) ? kmRow.totalKm : sumArr(dTrips, t => t.totalKm || 0);
+    const totKm = (kmRow && kmRow.totalKm > 0) ? kmRow.totalKm : sumArr(dTrips, t => (window.akActualVehicleKm ? window.akActualVehicleKm(t) : Number(t.vehicleKm || t.totalKm || 0)));
     const mil = (totKm > 0 && dInfo.litres > 0) ? (totKm / dInfo.litres).toFixed(1) + " km/L" : "-";
-    const tRows = dTrips.map((t, i) => `<tr><td>${i + 1}</td><td>${esc(t.customerName)}</td><td>${esc(tripRouteText(t))}</td><td>${t.totalKm || 0} KM</td><td>₹${Math.max(0, (t.rentAmount || 0) + (t.nsrRent || 0) + (t.tollCharge || 0) - (t.discount || 0))}</td></tr>`).join("");
+    const tRows = dTrips.map((t, i) => `<tr><td>${i + 1}</td><td>${esc(t.customerName)}</td><td>${esc(tripRouteText(t))}</td><td>${(window.akActualVehicleKm ? window.akActualVehicleKm(t) : Number(t.vehicleKm || t.totalKm || 0))} KM</td><td>₹${Math.max(0, (t.rentAmount || 0) + (t.nsrRent || 0) + (t.tollCharge || 0) - (t.discount || 0))}</td></tr>`).join("");
     const htmlContent = `<div style="font-size:13px;margin-bottom:8px;"><b>தேதி:</b> ${fmtD(dt)} | <b>ஓட்டம்:</b> ${totKm} KM | <b>டீசல்:</b> ${dInfo.litres.toFixed(1).replace(/\.0$/, "")}L (₹${dInfo.cost}) | <b>மைலேஜ்:</b> ${mil}</div>
         <table class="invoice-table"><thead><tr><th>#</th><th>வாடிக்கையாளர்</th><th>வழி</th><th>KM</th><th>வாடகை</th></tr></thead><tbody>${tRows || "<tr><td colspan='5'>டிரிப்கள் இல்லை</td></tr>"}</tbody></table>`;
     const waTxt = `*🚚 AK TRANSPORT - ${fmtD(dt)} டெய்லி ரிப்போர்ட்*\n🛣️ ஓட்டம்: *${totKm} KM*${kmRow && kmRow.startKm ? ` (${kmRow.startKm}-${kmRow.endKm || "..."})` : ""}\n⛽ டீசல்: *${dInfo.litres.toFixed(1).replace(/\.0$/, "")}L (₹${dInfo.cost})*\n📈 மைலேஜ்: *${mil}*\n🚚 டிரிப்கள்: ${dTrips.length}\n` + dTrips.map((t, i) => `${i + 1}. ${t.customerName} (${tripRouteText(t)}) - ₹${Math.max(0, (t.rentAmount || 0) + (t.nsrRent || 0) + (t.tollCharge || 0) - (t.discount || 0))}`).join("\n");
@@ -16997,7 +17243,7 @@ window.renderDailyKmList = function() {
             </div>
         </div>`;
     }).join("");
-    el.innerHTML = `<div class="ak-tl-scroll">${rowsHtml}</div>`;
+    el.innerHTML = `<div class="ak-tl-scroll">${rowsHtml}</div>`; if (window.syncAkTlScrollHeights) setTimeout(window.syncAkTlScrollHeights, 20);
 };
 window.openOdoDayModal = function(kmId) {
     const db = loadDB(), k = (db.akDailyKm || []).find(x => String(x.id) === String(kmId));
@@ -17005,7 +17251,7 @@ window.openOdoDayModal = function(kmId) {
     const sDt = normalizeDate(k.date), eDt = normalizeDate(k.endDate || k.date);
     const trips = getAkTrips().slice().sort((a, b) => (normalizeDate(b.date) || "").localeCompare(normalizeDate(a.date) || ""));
     const rangeTrips = trips.filter(t => { const td = normalizeDate(t.date); return td >= sDt && td <= eDt; });
-    const usedKm = rangeTrips.reduce((s, t) => s + Number(t.vehicleKm || t.totalKm || 0), 0);
+    const usedKm = rangeTrips.reduce((s, t) => s + (window.akActualVehicleKm ? window.akActualVehicleKm(t) : Number(t.vehicleKm || t.totalKm || 0)), 0);
     const totKm = Number(k.totalKm || 0);
     const balKm = Math.max(0, Math.round((totKm - usedKm) * 10) / 10);
     const dtTitle = k.endDate ? `${fmtD(k.date)} → ${fmtD(k.endDate)}` : fmtD(k.date);
@@ -17019,7 +17265,7 @@ window.openOdoDayModal = function(kmId) {
         <div style="font-weight:800;font-size:13.5px;color:var(--primary-deep);margin-bottom:8px;">🚚 இந்தத் தேதியில் ஓடிய டிரிப்புகள் (${rangeTrips.length})</div>
         <div style="margin-bottom:12px;">
             ${rangeTrips.length ? rangeTrips.map((t, i) => {
-                const tKm = Number(t.vehicleKm || t.totalKm || 0);
+                const tKm = (window.akActualVehicleKm ? window.akActualVehicleKm(t) : Number(t.vehicleKm || t.totalKm || 0));
                 const rightPart = tKm > 0
                     ? `<b style="font-size:14px;white-space:nowrap;">${tKm} KM</b>`
                     : (balKm > 0
@@ -17034,7 +17280,7 @@ window.openOdoDayModal = function(kmId) {
                 </div>`;
             }).join("") : '<div class="muted" style="margin-bottom:8px;">இந்தத் தேதியில் டிரிப்புகள் இல்லை.</div>'}
         </div>
-        ${balKm > 0 ? `<button type="button" class="btn btn-primary btn-full" onclick="closeModal('day-details-modal');akSubTab='trips';renderTrips($('app-view'));setTimeout(()=>{if($('tripDate'))$('tripDate').value='${sDt}';if($('tripDirectKm'))$('tripDirectKm').value=${balKm};showToast('🛣️ மீதி ${balKm} KM நிரப்பப்பட்டது!');},60);">➕ மீதி ${balKm} KM-க்கு புதிய டிரிப் சேர்</button>` : `<div style="text-align:center;font-size:12.5px;font-weight:800;color:#16a34a;padding:6px;">✅ முழு ${totKm} KM-உம் பதிவாகிவிட்டது</div>`}`;
+        ${balKm > 0 ? `<button type="button" class="btn btn-primary btn-full" onclick="closeModal('day-details-modal');akSubTab='trips';if(typeof updateBackBtn==='function')updateBackBtn();renderTrips($('app-view'));setTimeout(()=>{if(typeof clearTripForm==='function')clearTripForm();if($('tripDate'))$('tripDate').value='${sDt}';if($('tripDirectKm'))$('tripDirectKm').value=${balKm};if(typeof openAddSheet==='function')openAddSheet();showToast('🛣️ மீதி ${balKm} KM நிரப்பப்பட்டது!');},80);">➕ மீதி ${balKm} KM-க்கு புதிய டிரிப் சேர்</button>` : `<div style="text-align:center;font-size:12.5px;font-weight:800;color:#16a34a;padding:6px;">✅ முழு ${totKm} KM-உம் பதிவாகிவிட்டது</div>`}`;
     openModal("day-details-modal");
 };
 window.akAssignBalanceKmToTrip = function(tripId, kmVal, kmId) {
@@ -17066,8 +17312,8 @@ window.convertDailyKmToTrip = function (kmId) {
         if ($("tripStartKm")) $("tripStartKm").value = k.startKm || "";
         if ($("tripEndKm")) $("tripEndKm").value = k.endKm || "";
         if ($("tripDirectKm")) $("tripDirectKm").value = k.totalKm || "";
-        const fabBtn = document.querySelector("#global-fab-btn");
-        if (fabBtn) fabBtn.click();
+        if (typeof openAddSheet === "function") openAddSheet();
+        else { const fabBtn = document.querySelector("#global-fab-btn"); if (fabBtn) fabBtn.click(); }
         showToast("🛣️ " + (k.totalKm || 0) + " KM நிரப்பப்பட்டது! கஸ்டமர் & வாடகை போட்டு சேமிக்கவும்.");
     }, 80);
 };
@@ -17078,10 +17324,13 @@ window.addEndKmToTrip = function(id) {
     if (val === null) return;
     const endKm = parseFloat(val) || 0;
     if (endKm <= t.startKm) return showToast("⚠️ முடிவு KM, ஆரம்ப KM-ஐ விட அதிகமாக இருக்க வேண்டும்!");
-    t.endKm = endKm; t.totalKm = endKm - t.startKm;
+    const vKm = Math.round((endKm - t.startKm) * 10) / 10;
+    const isEmpty = (t.emptyReturn !== undefined) ? !!t.emptyReturn : (t.tripType === "Drop" || t.tripType === "Return");
+    t.endKm = endKm; t.vehicleKm = vKm; t.emptyReturn = isEmpty;
+    t.totalKm = isEmpty ? Math.round((vKm / 2) * 10) / 10 : vKm;
     saveAkTrips(trips);
     if ($("tripStartKm")) $("tripStartKm").value = endKm;
-    showToast(`✅ டிரிப் தூரம் ${t.totalKm} KM என சேமிக்கப்பட்டது!`);
+    showToast(`✅ வண்டி தூரம் ${vKm} KM (பில்: ${t.totalKm} KM) சேமிக்கப்பட்டது!`);
     renderTripList();
 };
 window.startReturnTrip = function(id) {
@@ -17128,7 +17377,7 @@ window.renderTripList = function() {
                 <div class="list-top" style="align-items:center;">
                     <div style="min-width:0;flex:1;">
                         <div style="font-size:14.5px;font-weight:900;color:var(--text-dark);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(trip.customerName)}</div>
-                        <div class="muted" style="font-size:12px;margin-top:2px;">📍 ${esc(tripRouteText(trip))}${trip.totalKm > 0 ? ` • 🛣️ ${trip.totalKm} KM` : ""}</div>
+                        <div class="muted" style="font-size:12px;margin-top:2px;">📍 ${esc(tripRouteText(trip))}${(window.akActualVehicleKm ? window.akActualVehicleKm(trip) : Number(trip.vehicleKm || trip.totalKm || 0)) > 0 ? ` • 🛣️ ${(window.akActualVehicleKm ? window.akActualVehicleKm(trip) : Number(trip.vehicleKm || trip.totalKm || 0))} KM` : ""}</div>
                     </div>
                     <div style="text-align:right;flex-shrink:0;margin-left:8px;">
                         <div style="font-size:14.5px;font-weight:900;color:var(--primary-deep);">₹${totBill}</div>
@@ -19993,17 +20242,19 @@ window.mergeDailyKmToTarget = function (kmId, type, targetId) {
 
 
 // ==================== UNIVERSAL AUTO-FRONT MODAL LAYERING ====================
-window._nsrTopZ = 160;
+window._nsrTopZ = window._akTopModalZ || 10100;
 (function initAutoFrontModals() {
     try {
         const obs = new MutationObserver(muts => {
+            if (typeof syncModalStackZ === "function") { syncModalStackZ(); return; }
             muts.forEach(m => {
                 const el = m.target;
                 if (!el || !el.classList) return;
                 if ((el.classList.contains("modal-backdrop") || el.classList.contains("add-sheet-backdrop")) && el.classList.contains("open")) {
                     const curZ = parseInt(el.style.zIndex || "0", 10);
-                    if (curZ < window._nsrTopZ) {
-                        el.style.zIndex = String(++window._nsrTopZ);
+                    if (curZ < (window._akTopModalZ || 10100)) {
+                        window._akTopModalZ = (window._akTopModalZ || 10100) + 1;
+                        el.style.setProperty("z-index", String(window._akTopModalZ), "important");
                     }
                 }
             });
@@ -20139,7 +20390,7 @@ window.nsrQrSvg = function (text, size = 86) {
   const parts = t => ({ rent: num(t.rentAmount), nsr: num(t.nsrRent), toll: num(t.tollCharge), dsl: num(t.dieselCharge), oth: num(t.otherCharge), disc: num(t.discount) });
   const grandOf = t => { if (isOwn(t)) return 0; const p = parts(t); return Math.max(0, p.rent + p.nsr + p.toll + p.dsl + p.oth - p.disc); };
   const kmOf = t => num(t.totalKm);
-  const vkmOf = t => Math.max(num(t.vehicleKm), num(t.totalKm));
+  const vkmOf = t => (typeof window.akActualVehicleKm === "function" ? window.akActualVehicleKm(t) : Math.max(num(t.vehicleKm), num(t.totalKm)));
   const byDate = (a, b) => (normalizeDate(a.date) || "").localeCompare(normalizeDate(b.date) || "") || (num(a.id) - num(b.id));
   const sameCust = (a, b) => (a.phone && b.phone && normPhone(a.phone) === normPhone(b.phone)) || (a.customerName || "").trim().toLowerCase() === (b.customerName || "").trim().toLowerCase();
 
@@ -20164,28 +20415,31 @@ window.nsrQrSvg = function (text, size = 86) {
   }
 
   const CSS = `<style>
-.aki{background:#fff;color:#0f172a;border:2px solid #059669;border-radius:12px;padding:14px;font-size:12.5px;font-family:inherit}
+.aki{background:#fff;color:#0f172a;border:1px solid #cbd5e1;border-radius:14px;overflow:hidden;font-size:12.5px;font-family:inherit;box-shadow:0 8px 24px rgba(15,23,42,0.08)}
 .aki *{box-sizing:border-box}
-.aki-hd{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid #059669;padding-bottom:10px;margin-bottom:10px}
-.aki-logo{display:flex;align-items:center;gap:10px}.aki-lg{width:46px;height:46px;border-radius:10px;overflow:hidden;flex-shrink:0}
-.aki-t1{font-size:17px;font-weight:900;color:#059669}.aki-sm{font-size:11px;color:#475569;margin-top:2px}
-.aki-inv{text-align:right}.aki-inv small{font-size:10.5px;color:#64748b;font-weight:700;display:block}.aki-inv b{font-size:15.5px;color:#059669;display:block}
+.aki-hd{display:flex;justify-content:space-between;align-items:center;gap:10px;background:linear-gradient(135deg,#0f172a 0%,#1e3a8a 58%,#0284c7 100%);color:#fff;padding:14px 15px}
+.aki-bd{padding:13px 14px 14px}
+.aki-logo{display:flex;align-items:center;gap:10px}.aki-lg{width:46px;height:46px;border-radius:11px;overflow:hidden;flex-shrink:0;background:rgba(255,255,255,0.14);border:1.5px solid rgba(255,255,255,0.35)}
+.aki-t1{font-size:17px;font-weight:900;color:#fff;letter-spacing:.2px}.aki-sm{font-size:11px;color:#dbeafe;margin-top:2px}
+.aki-inv{text-align:right;background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.24);border-radius:10px;padding:6px 10px;flex-shrink:0}.aki-inv small{font-size:9.5px;color:#bae6fd;font-weight:800;display:block;letter-spacing:.5px;text-transform:uppercase}.aki-inv b{font-size:15px;color:#fff;display:block;margin:1px 0}
 .aki-two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
-.aki-box{border:1px solid #e2e8f0;border-radius:9px;padding:7px 9px;background:#f8fafc}.aki-box small{font-size:10px;color:#64748b;font-weight:800;display:block}.aki-box b{font-size:13px}
-.aki-k{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}
-.aki-k div{background:#ecfdf5;border-radius:9px;padding:6px 3px;text-align:center}.aki-k b{display:block;font-size:14.5px;color:#047857}.aki-k small{font-size:9.5px;color:#64748b;font-weight:800}
+.aki-box{border:1px solid #e2e8f0;border-left:3.5px solid #1d4ed8;border-radius:10px;padding:8px 10px;background:#f8fafc}.aki-box small{font-size:9.5px;color:#1e40af;font-weight:800;display:block;text-transform:uppercase;letter-spacing:.3px}.aki-box b{font-size:13px;color:#0f172a}.aki-box .aki-sm{color:#475569}
+.aki-k{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:11px}
+.aki-k div{background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;padding:7px 4px;text-align:center}.aki-k b{display:block;font-size:14px;color:#1e3a8a}.aki-k small{font-size:9.5px;color:#475569;font-weight:800}
+.aki-tbl-wrap{width:100%;overflow-x:auto;border-radius:10px;border:1px solid #e2e8f0}
 .aki table{width:100%;border-collapse:collapse}
-.aki th{background:#059669;color:#fff;font-size:10px;text-align:left;padding:6px 5px}.aki th.r,.aki td.r{text-align:right}
-.aki td{padding:6px 5px;border-bottom:1px solid #e2e8f0;vertical-align:top;font-size:11.5px}
-.aki-rt b{font-size:12px}.aki-rt small{display:block;color:#64748b;font-size:10px;margin-top:1px}
+.aki th{background:#1e3a8a;color:#fff;font-size:10px;text-align:left;padding:7px 6px;font-weight:800;white-space:nowrap}.aki th.r,.aki td.r{text-align:right;white-space:nowrap}
+.aki td{padding:7px 6px;border-bottom:1px solid #e2e8f0;vertical-align:top;font-size:11.5px}
+.aki tbody tr:nth-child(even){background:#f8fafc}
+.aki-rt b{font-size:12px;color:#0f172a;word-break:break-word}.aki-rt small{display:block;color:#64748b;font-size:10px;margin-top:1px}
 .aki-tag{display:inline-block;background:#fef3c7;color:#b45309;font-size:9px;font-weight:900;padding:1px 6px;border-radius:99px;margin-left:4px;white-space:nowrap}
-.aki-tot td{background:#f1f5f9;font-weight:900}
-.aki-sum{margin:10px 0 0 auto;width:68%}.aki-sum .row{display:flex;justify-content:space-between;padding:3px 0;font-size:12px;border-bottom:1px dashed #e2e8f0}
-.aki-grand{background:#059669;color:#fff;border-radius:8px;padding:8px 10px;font-weight:900;font-size:14.5px;margin-top:6px;display:flex;justify-content:space-between}
-.aki-bal{display:flex;justify-content:space-between;padding:7px 10px;margin-top:5px;border-radius:8px;background:#fef2f2;color:#dc2626;font-weight:900}
-.aki-paid{text-align:center;margin-top:8px;padding:7px;background:#ecfdf5;border:1.5px solid #34d399;border-radius:8px;color:#065f46;font-weight:900}
-.aki-th{text-align:center;font-size:11.5px;color:#047857;font-weight:700;margin-top:10px;padding-top:8px;border-top:1px dashed #cbd5e1}
-.aki.in{border-color:#1d4ed8}.aki.in .aki-hd{border-color:#1d4ed8}.aki.in .aki-t1,.aki.in .aki-inv b{color:#1d4ed8}.aki.in th{background:#1d4ed8}
+.aki-tot td{background:#eff6ff !important;font-weight:900;color:#1e3a8a}
+.aki-sum{margin:11px 0 0 auto;width:100%;max-width:290px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:8px 10px}.aki-sum .row{display:flex;justify-content:space-between;gap:8px;padding:3px 0;font-size:12px;border-bottom:1px dashed #cbd5e1}
+.aki-grand{background:linear-gradient(135deg,#1e3a8a,#0284c7);color:#fff;border-radius:8px;padding:8px 10px;font-weight:900;font-size:14.5px;margin-top:6px;display:flex;justify-content:space-between}
+.aki-bal{display:flex;justify-content:space-between;padding:7px 10px;margin-top:6px;border-radius:8px;background:#fef2f2;border:1px solid #fecaca;color:#dc2626;font-weight:900}
+.aki-paid{text-align:center;margin-top:10px;padding:8px;background:#ecfdf5;border:1.5px solid #34d399;border-radius:10px;color:#065f46;font-weight:900}
+.aki-th{text-align:center;font-size:11.5px;color:#1e40af;font-weight:700;margin-top:11px;padding-top:8px;border-top:1px dashed #cbd5e1}
+.aki.in{border-color:#1e3a8a}.aki.in .aki-hd{background:linear-gradient(135deg,#0f172a 0%,#1e40af 100%)}
 .aki-conf{background:#1e293b;color:#fde68a;font-size:10px;font-weight:900;text-align:center;padding:4px;border-radius:7px;margin-bottom:8px;letter-spacing:.3px}
 .aki-sec{font-size:12px;font-weight:900;margin:10px 0 5px;color:#1e3a8a}
 .aki-pos{color:#047857;font-weight:900}.aki-neg{color:#dc2626;font-weight:900}
@@ -20202,9 +20456,9 @@ window.nsrQrSvg = function (text, size = 86) {
 </style>`;
 
   function header(trip, st, docs, invNo, dateTxt, internal) {
-    return `<div class="aki-hd"><div class="aki-logo"><div class="aki-lg">${getAkLogoHTML()}</div><div>
-      <div class="aki-t1">${internal ? "AK உள் கணக்கு" : "AK டிரான்ஸ்போர்ட்"}</div>
-      <div class="aki-sm">${internal ? "🔒 கஸ்டமருக்கு அனுப்பக்கூடாது" : esc(docs.vehicleNo || "TN63BH0639")}</div>
+    return `<div class="aki-hd"><div class="aki-logo"><div class="aki-lg">${getAkLogoHTML()}</div><div style="text-align:center;">
+      <div class="aki-t1" style="text-align:center;line-height:1.18;">${internal ? "AK உள் கணக்கு" : "<div>AK</div><div>டிரான்ஸ்போர்ட்</div>"}</div>
+      ${internal ? `<div class="aki-sm">🔒 கஸ்டமருக்கு அனுப்பக்கூடாது</div>` : ""}
       ${!internal && st.shopPhone ? `<div class="aki-sm">போன்: ${esc(st.shopPhone)}</div>` : ""}</div></div>
       <div class="aki-inv"><small>இன்வாய்ஸ்</small><b>${esc(invNo)}</b><small>${dateTxt}</small></div></div>`;
   }
@@ -20216,30 +20470,30 @@ window.nsrQrSvg = function (text, size = 86) {
 
   function customerHTML(trip, list, st, docs) {
     const T = list.reduce((a, t) => { const p = parts(t); a.rent += p.rent; a.nsr += p.nsr; a.toll += p.toll; a.dsl += p.dsl; a.oth += p.oth; a.disc += p.disc; a.km += kmOf(t); a.grand += grandOf(t); return a; }, { rent: 0, nsr: 0, toll: 0, dsl: 0, oth: 0, disc: 0, km: 0, grand: 0 });
+    const showKm = !!(window._akInv && window._akInv.showKm && T.km > 0);
     const pt = payTotals(list);
     const first = list[0], last = list[list.length - 1];
     const period = first === last || first.date === last.date ? fmtD(first.date) : fmtD(first.date) + " – " + fmtD(last.date);
     const invNo = list.length > 1 ? getTripInvoiceNo(last) : getTripInvoiceNo(trip);
     const rows = list.map((t, i) => {
       const p = parts(t);
-      return `<tr><td>${i + 1}</td><td>${fmtD(t.date)}</td><td>${routeCell(t)}</td><td class="r">${kmOf(t) > 0 ? kmOf(t) : "-"}</td><td class="r">${R(p.rent)}</td><td class="r">${p.toll ? R(p.toll) : "–"}</td></tr>`
-        + (p.nsr > 0 ? `<tr><td></td><td></td><td class="aki-rt"><small style="color:#0f172a;font-size:11px">⚡ NSR பொருள் வாடகை${t.nsrItem || t.tripNote ? " — <b>" + esc(t.nsrItem || t.tripNote) + "</b>" : ""}</small></td><td class="r">-</td><td class="r">${R(p.nsr)}</td><td></td></tr>` : "");
+      return `<tr><td style="width:22px;color:#64748b;font-weight:700;">${i + 1}</td><td><div style="font-size:10px;color:#1e40af;font-weight:800;margin-bottom:1px;">${fmtD(t.date)}</div>${routeCell(t)}${p.toll > 0 ? `<div style="font-size:10px;color:#64748b;margin-top:2px;">🛣️ டோல்: ${R(p.toll)}</div>` : ""}</td>${showKm ? `<td class="r">${kmOf(t) > 0 ? kmOf(t) : "-"}</td>` : ""}<td class="r" style="font-weight:800;">${R(p.rent)}</td></tr>`
+        + (p.nsr > 0 ? `<tr><td></td><td class="aki-rt"><small style="color:#0f172a;font-size:11px">⚡ NSR பொருள் வாடகை${t.nsrItem || t.tripNote ? " — <b>" + esc(t.nsrItem || t.tripNote) + "</b>" : ""}</small></td>${showKm ? `<td class="r">-</td>` : ""}<td class="r" style="font-weight:800;">${R(p.nsr)}</td></tr>` : "");
     }).join("");
     const methods = [...new Set(list.map(t => t.payMethod || "Cash"))].join(" / ");
     const line = (lbl, v, neg) => v > 0 ? `<div class="row"><span>${lbl}</span><b>${neg ? "– " : ""}${R(v)}</b></div>` : "";
     return `${CSS}<div class="aki">
       ${header(trip, st, docs, invNo, fmtD(last.date), false)}
-      <div class="aki-two"><div class="aki-box"><small>வாடிக்கையாளர்</small><b>${esc(trip.customerName)}</b><div class="aki-sm">போன்: ${esc(trip.phone || "-")}</div></div>
-      <div class="aki-box"><small>பயண காலம்</small><b>${period}</b><div class="aki-sm">வண்டி: ${esc(docs.vehicleNo || "TN63BH0639")}</div></div></div>
-      <div class="aki-k"><div><b>${list.length}</b><small>மொத்த டிரிப்</small></div><div><b>${Math.round(T.km * 10) / 10}</b><small>மொத்த KM</small></div><div><b>${T.toll ? R(T.toll) : "–"}</b><small>டோல்கேட்</small></div><div><b>${R(T.grand)}</b><small>மொத்த தொகை</small></div></div>
-      <table><thead><tr><th>#</th><th>தேதி</th><th>புறப்பாடு ➔ இறக்கிய இடம்</th><th class="r">KM</th><th class="r">வாடகை</th><th class="r">டோல்</th></tr></thead><tbody>${rows}
-      ${list.length > 1 ? `<tr class="aki-tot"><td colspan="3">மொத்தம்</td><td class="r">${Math.round(T.km * 10) / 10}</td><td class="r">${R(T.rent + T.nsr)}</td><td class="r">${R(T.toll)}</td></tr>` : ""}</tbody></table>
+      <div class="aki-bd"><div class="aki-two"><div class="aki-box"><small>வாடிக்கையாளர்</small><b>${esc(trip.customerName)}</b><div class="aki-sm">போன்: ${esc(trip.phone || "-")}</div></div>
+      <div class="aki-box"><small>பயண காலம்</small><b>${period}</b></div></div>
+      <div class="aki-tbl-wrap"><table><thead><tr><th>#</th><th>தேதி &amp; வழி</th>${showKm ? `<th class="r">KM</th>` : ""}<th class="r">வாடகை</th></tr></thead><tbody>${rows}
+      ${list.length > 1 ? `<tr class="aki-tot"><td colspan="2">மொத்தம்</td>${showKm ? `<td class="r">${Math.round(T.km * 10) / 10}</td>` : ""}<td class="r">${R(T.rent + T.nsr)}</td></tr>` : ""}</tbody></table></div>
       <div class="aki-sum">${line("வண்டி வாடகை", T.rent)}${line("⚡ NSR பொருள் வாடகை", T.nsr)}${line("டோல்கேட்", T.toll)}${line("டீசல்", T.dsl)}${line("இதர செலவு", T.oth)}${line("தள்ளுபடி", T.disc, true)}
       <div class="aki-grand"><span>மொத்த தொகை</span><span>${R(T.grand)}</span></div>
       ${pt.paid > 0 && pt.bal > 0 ? `<div class="row" style="margin-top:6px"><span>செலுத்தியது / முன்பணம்</span><b>– ${R(pt.paid)}</b></div>` : ""}
       ${pt.bal > 0 ? `<div class="aki-bal"><span>பாக்கி (${esc(methods)})</span><span>${R(pt.bal)}</span></div>` : ""}</div>
       ${pt.bal > 0 ? buildPayHTML(pt.bal, true) : `<div class="aki-paid">✅ PAID (${esc(methods)}) — முழு தொகையும் செலுத்தப்பட்டது</div>`}
-      <div class="aki-th">${esc(st.thanksNote || "🙏 நன்றி! மீண்டும் சேவை செய்ய காத்திருக்கிறோம்.")}</div></div>`;
+      <div class="aki-th">${esc(st.thanksNote || "🙏 நன்றி! மீண்டும் சேவை செய்ய காத்திருக்கிறோம்.")}</div></div></div>`;
   }
 
   function internalCalc(list, db) {
@@ -20268,7 +20522,7 @@ window.nsrQrSvg = function (text, size = 86) {
     k2.push(`<div><b>${S.litres > 0 && S.vkm > 0 ? (S.vkm / S.litres).toFixed(1) + " KM/L" : "–"}</b><small>மைலேஜ்</small></div>`);
     return `${CSS}<div class="aki in">
       ${header(trip, st, docs, invNo, esc(trip.customerName) + " • " + Math.round(S.vkm) + " KM", true)}
-      <div class="aki-conf">⚠️ CONFIDENTIAL — AK INTERNAL USE ONLY</div>
+      <div class="aki-bd"><div class="aki-conf">⚠️ CONFIDENTIAL — AK INTERNAL USE ONLY</div>
       <div class="aki-sec">📥 டிரிப் வாரியாக லாபம்/நஷ்டம்</div>
       ${body}
       <div class="aki-sec">🧮 மொத்தக் கணக்கு (வரவு − செலவு)</div>
@@ -20283,10 +20537,14 @@ window.nsrQrSvg = function (text, size = 86) {
       <div class="aki-k2">${k2.join("")}</div>
       <div class="aki-k2"><div style="background:#ecfdf5"><b style="color:#047857">${R(pt.paid)}</b><small>வந்த பணம்</small></div><div style="background:#fef2f2"><b style="color:#dc2626">${R(pt.bal)}</b><small>வர வேண்டிய பாக்கி</small></div><div><b>${S.vkm > 0 ? R(S.inc / S.vkm) : "–"}</b><small>ஒரு KM-க்கு வரவு</small></div></div>
       <div class="no-print" style="text-align:center;margin-top:8px;"><button type="button" class="btn btn-soft btn-sm" onclick="akInvSetMaintKm()">⚙️ பராமரிப்பு ஒதுக்கீடு: ₹${perKm}/KM (மாற்று)</button></div>
-    </div>`;
+    </div></div>`;
   }
 
-  window._akInv = window._akInv || { view: "cust", scope: "one" };
+  window._akInv = window._akInv || { view: "cust", scope: "one", showKm: false };
+  window.akInvToggleKm = function () {
+    window._akInv.showKm = !window._akInv.showKm;
+    window.viewTripBill(window._akInv.id, window._akInv.view, window._akInv.scope);
+  };
   window.akInvSetMaintKm = function () {
     const db = loadDB(); const cur = num((db.settings || {}).akMaintPerKm);
     const v = prompt("ஒரு KM-க்கு பராமரிப்பு ஒதுக்கீடு (₹) — டயர்/ஆயில்/சர்வீஸ் செலவு மதிப்பீடு. 0 = கணக்கில் சேர்க்காது:", cur);
@@ -20313,7 +20571,7 @@ window.nsrQrSvg = function (text, size = 86) {
       <div style="display:flex;gap:5px;flex-wrap:wrap;justify-content:center;margin-bottom:6px;">
         <button type="button" class="btn btn-sm ${S.view === "cust" ? "btn-green" : "btn-soft"}" onclick="viewTripBill(${trip.id},'cust')">🧾 கஸ்டமர் இன்வாய்ஸ்</button>
         <button type="button" class="btn btn-sm ${S.view === "ak" ? "btn-primary" : "btn-soft"}" onclick="viewTripBill(${trip.id},'ak')">📊 AK உள் கணக்கு</button></div>
-      <div style="display:flex;gap:5px;flex-wrap:wrap;justify-content:center;">${sc("one", "இந்த டிரிப்")}${sc("pending", "பாக்கி டிரிப்கள்")}${sc("all", "கஸ்டமரின் எல்லா டிரிப்")}</div></div>`;
+      <div style="display:flex;gap:5px;flex-wrap:wrap;justify-content:center;">${sc("one", "இந்த டிரிப்")}${sc("pending", "பாக்கி டிரிப்கள்")}${sc("all", "கஸ்டமரின் எல்லா டிரிப்")}${S.view === "cust" && list.some(t => kmOf(t) > 0) ? `<button type="button" class="btn btn-sm ${S.showKm ? "btn-primary" : "btn-soft"}" onclick="akInvToggleKm()">${S.showKm ? "✅ KM காட்டுகிறது" : "🛣️ KM காட்டவா?"}</button>` : ""}</div></div>`;
     const first = list[0], last = list[list.length - 1], invNo = getTripInvoiceNo(list.length > 1 ? last : trip);
     let html, wa, phone, title;
     if (S.view === "ak") {
@@ -20324,8 +20582,9 @@ window.nsrQrSvg = function (text, size = 86) {
     } else {
       const pt = payTotals(list), grand = list.reduce((s, t) => s + grandOf(t), 0), km = list.reduce((s, t) => s + kmOf(t), 0);
       html = toggle + customerHTML(trip, list, st, docs);
-      wa = `*🚚 AK TRANSPORT - ${invNo}*\n-----------------------------------\n*வாடிக்கையாளர்:* ${trip.customerName}\n` + list.map((t, i) => { const p = parts(t); return `${i + 1}. ${fmtD(t.date)} • ${tripRouteText(t)}${kmOf(t) > 0 ? " • " + kmOf(t) + " KM" : ""}\n   வாடகை ₹${p.rent + p.nsr}${p.toll ? " + டோல் ₹" + p.toll : ""}${p.dsl ? " + டீசல் ₹" + p.dsl : ""}${p.oth ? " + இதர ₹" + p.oth : ""}${p.disc ? " − தள்ளுபடி ₹" + p.disc : ""}`; }).join("\n")
-        + `\n-----------------------------------\n${list.length} டிரிப் • ${Math.round(km * 10) / 10} KM\n*மொத்த தொகை: ₹${grand}*` + (pt.bal > 0 ? `\n*⏳ பாக்கி: ₹${pt.bal}*` : "\n*✅ PAID*") + `\n🙏 நன்றி!`;
+      const incKm = !!(S.showKm && km > 0);
+      wa = `*🚚 AK TRANSPORT - ${invNo}*\n-----------------------------------\n*வாடிக்கையாளர்:* ${trip.customerName}\n` + list.map((t, i) => { const p = parts(t); return `${i + 1}. ${fmtD(t.date)} • ${tripRouteText(t)}${incKm && kmOf(t) > 0 ? " • " + kmOf(t) + " KM" : ""}\n   வாடகை ₹${p.rent + p.nsr}${p.toll ? " + டோல் ₹" + p.toll : ""}${p.dsl ? " + டீசல் ₹" + p.dsl : ""}${p.oth ? " + இதர ₹" + p.oth : ""}${p.disc ? " − தள்ளுபடி ₹" + p.disc : ""}`; }).join("\n")
+        + `\n-----------------------------------\n${list.length} டிரிப்${incKm ? " • " + Math.round(km * 10) / 10 + " KM" : ""}\n*மொத்த தொகை: ₹${grand}*` + (pt.bal > 0 ? `\n*⏳ பாக்கி: ₹${pt.bal}*` : "\n*✅ PAID*") + `\n🙏 நன்றி!`;
       phone = trip.phone; title = `AK_Invoice_${trip.customerName}_${first.date}`;
     }
     CommonShare.openPDFModal({ docTitle: title, subTitle: (S.view === "ak" ? "AK INTERNAL - " : "AK TRANSPORT - ") + invNo, htmlContent: html, whatsappText: wa, whatsappPhone: phone, isAkInvoice: true });
@@ -21760,7 +22019,7 @@ document.addEventListener("DOMContentLoaded", function () {
     title.textContent = "🛣️ ஓடோமீட்டர் KM இணை (Select KM)";
     body.innerHTML = list.length ? list.map(k => {
       const sDt = normalizeDate(k.date), eDt = normalizeDate(k.endDate || k.date);
-      const used = allTrips.filter(t => { const td = normalizeDate(t.date); return td >= sDt && td <= eDt; }).reduce((s, t) => s + Number(t.vehicleKm || t.totalKm || 0), 0);
+      const used = allTrips.filter(t => { const td = normalizeDate(t.date); return td >= sDt && td <= eDt; }).reduce((s, t) => s + (window.akActualVehicleKm ? window.akActualVehicleKm(t) : Number(t.vehicleKm || t.totalKm || 0)), 0);
       const tot = Number(k.totalKm || 0), bal = Math.max(0, Math.round((tot - used) * 10) / 10);
       const isFull = tot > 0 && bal <= 0;
       return `<div class="list-card" style="padding:11px 12px;margin-bottom:8px;cursor:pointer;" onclick="akApplyKmLink(${Number(k.startKm||0)},${Number(k.endKm||0)},${tot},'${k.date||""}',${used},${bal})">
@@ -21891,7 +22150,7 @@ AK TRANSPORT (TN63BH0639) கணக்கு விவரம்:
             <b style="font-size:13px;">📍 ${esc(typeof tripRouteText === "function" ? tripRouteText(t) : (t.fromLoc + " → " + t.toLoc))}</b>
             <span class="badge ${isPaid ? "badge-green" : "badge-red"}">${isPaid ? "✅ Paid (" + esc(t.payMethod || "Cash") + ")" : "⏳ Pending"}</span>
           </div>
-          <div class="muted" style="font-size:11.5px;margin-top:3px;">🛣️ ${t.totalKm || 0} KM • 💰 பில்: <b>₹${amt}</b></div>
+          <div class="muted" style="font-size:11.5px;margin-top:3px;">🛣️ ${(window.akActualVehicleKm ? window.akActualVehicleKm(t) : Number(t.vehicleKm || t.totalKm || 0))} KM • 💰 பில்: <b>₹${amt}</b></div>
         </div>
       </div>`;
     }).join("")}</div>` : `<div class="empty-state">டிரிப் பதிவுகள் இல்லை.</div>`;
@@ -22389,7 +22648,7 @@ if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) {
     const pendTrips = nsrTrips.filter(t => t.payMethod === "NSR" || t.payMethod === "Pending");
     const pendAmt = pendTrips.reduce((s, t) => s + Math.max(0, Number(t.rentAmount || 0) + Number(t.nsrRent || 0) + Number(t.tollCharge || 0) - Number(t.discount || 0)), 0);
     const paidAmt = Math.max(0, totRent - pendAmt);
-    const totKm = Math.round(nsrTrips.reduce((s, t) => s + Number(t.vehicleKm || t.totalKm || 0), 0) * 10) / 10;
+    const totKm = Math.round(nsrTrips.reduce((s, t) => s + (window.akActualVehicleKm ? window.akActualVehicleKm(t) : Number(t.vehicleKm || t.totalKm || 0)), 0) * 10) / 10;
     const freeLogs = (db.akDieselLogs || []).filter(d => d.isNsrFree || Number(d.cost || 0) === 0 || /nsr|என்எஸ்ஆர்/i.test(d.bunk || ""));
     const freeLit = Math.round(freeLogs.reduce((s, d) => s + Number(d.litres || 0), 0) * 10) / 10;
     const freeEst = Math.round(freeLit * 96);
@@ -22399,7 +22658,7 @@ if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) {
       return `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px dashed var(--border-light);">
         <div style="min-width:0;flex:1;cursor:pointer;" onclick="openAkTripDetailModal(${t.id})">
           <b style="font-size:13px;">${esc(t.customerName)}</b>
-          <div class="muted" style="font-size:11.5px;">${fmtD(t.date)} • ${esc(tripRouteText(t))}${t.totalKm > 0 ? " (" + t.totalKm + " KM)" : ""}</div>
+          <div class="muted" style="font-size:11.5px;">${fmtD(t.date)} • ${esc(tripRouteText(t))}${(window.akActualVehicleKm ? window.akActualVehicleKm(t) : Number(t.vehicleKm || t.totalKm || 0)) > 0 ? " (" + (window.akActualVehicleKm ? window.akActualVehicleKm(t) : Number(t.vehicleKm || t.totalKm || 0)) + " KM)" : ""}</div>
         </div>
         <div style="text-align:right;flex-shrink:0;display:flex;align-items:center;gap:6px;">
           <b>₹${amt.toLocaleString("en-IN")}</b>
@@ -22433,7 +22692,7 @@ if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) {
     const db = loadDB();
     const allTrips = getAkTrips().filter(t => !(t.sourceBillId && (db.bills || []).some(b => String(b.id) === String(t.sourceBillId) && b.status === "pre")));
     const ownTrips = allTrips.filter(t => t.tripCategory === "own" || (t.payMethod === "Own Use" && t.tripCategory !== "nsr"));
-    const totKm = Math.round(ownTrips.reduce((s, t) => s + Number(t.vehicleKm || t.totalKm || 0), 0) * 10) / 10;
+    const totKm = Math.round(ownTrips.reduce((s, t) => s + (window.akActualVehicleKm ? window.akActualVehicleKm(t) : Number(t.vehicleKm || t.totalKm || 0)), 0) * 10) / 10;
     const logs = db.akDieselLogs || [];
     const dslCost = ownTrips.reduce((s, t) => {
       const linked = logs.filter(d => String(d.linkedTripId || "") === String(t.id)).reduce((a, d) => a + Number(d.cost || 0), 0);

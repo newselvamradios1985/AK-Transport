@@ -2572,6 +2572,7 @@ body.dark .ak-dost-svc-card { background: rgba(30,41,59,0.88); border-color: rgb
         </div>
       </div>
     </section>
+    <script>try{var _s=JSON.parse(localStorage.getItem("NSR_SESSION_V1")||"null");if(_s&&_s.sessionToken&&_s.expiresAt>Date.now()){document.getElementById("login-screen").classList.add("hidden");}}catch(e){}</script>
     <!-- ==================== MAIN APP SHELL ==================== -->
     <div id="app-shell" class="app-shell hidden">
       <header class="app-header">
@@ -3931,7 +3932,7 @@ function normalizeDB(o) {
         billCounter: Math.max(1, Math.floor(num(o.billCounter, 1))),
         adminAuth,
         adminUsers,
-        settings: { idPhoto: s.idPhoto || null, kutty: s.kutty || null,
+        settings: { ...s, idPhoto: s.idPhoto || null, kutty: s.kutty || null,
             upiId: String(s.upiId || ""),
             upiName: String(s.upiName || "AK TRANSPORT"), gpayPhone: String(s.gpayPhone || ""), akUpiId: String(s.akUpiId || ""), akGpayPhone: String(s.akGpayPhone || ""), nsrOrder: Array.isArray(s.nsrOrder) ? s.nsrOrder : [], akOrder: Array.isArray(s.akOrder) ? s.akOrder : [], invOrder: Array.isArray(s.invOrder) ? s.invOrder : [], customVendors: Array.isArray(s.customVendors) ? s.customVendors : [], akRegulars: Array.isArray(s.akRegulars) ? s.akRegulars : [], lastDieselRate: Math.max(0, num(s.lastDieselRate, 0)), deletedIds: (s.deletedIds && typeof s.deletedIds === "object") ? s.deletedIds : {}, customMenus: (s.customMenus && typeof s.customMenus === "object") ? s.customMenus : {},
             lowStock: Math.max(0, Math.floor(num(s.lowStock, 2))),
@@ -3974,7 +3975,7 @@ function normalizeDB(o) {
         customers: arr(o.customers).map((c, i) => ({
             id: sid(c.id) || ("cust_" + Date.now() + "_" + i),
             name: String(c.name || ""), phone: String(c.phone || ""), place: String(c.place || ""),
-            idType: String(c.idType || ""), idNo: String(c.idNo || ""), photo: String(c.photo || "")
+            idType: String(c.idType || ""), idNo: String(c.idNo || ""), photo: String(c.photo || ""), updatedAt: num(c.updatedAt, 0)
         })),
         events: arr(o.events).map((ev, i) => ({
             id: sid(ev.id) || ("ev_" + Date.now() + "_" + i),
@@ -4024,7 +4025,7 @@ function normalizeDB(o) {
             invId: p.invId ? sid(p.invId) : "",
             note: String(p.note || "")
         })),
-        akTrips: arr(o.akTrips).map(t => ({
+        akTrips: arr(o.akTrips).map(t => ({ ...t,
             id: t.id || Date.now(), invoiceNo: String(t.invoiceNo || ""), date: normalizeDate(t.date || today()),
             customerName: String(t.customerName || ""), phone: String(t.phone || ""),
             fromLoc: String(t.fromLoc || ""), via: String(t.via || ""), toLoc: String(t.toLoc || ""),
@@ -4036,7 +4037,7 @@ function normalizeDB(o) {
             dieselBunk: String(t.dieselBunk || ""), dieselOdo: num(t.dieselOdo, 0), dieselLitres: num(t.dieselLitres, 0),
             driverName: String(t.driverName || ""), crewCount: Math.max(0, Math.floor(num(t.crewCount, 0))), payMethod: String(t.payMethod || "Cash"), tripType: String(t.tripType || "Drop"), tripCategory: String(t.tripCategory || "ak"), tripNote: String(t.tripNote || ""), createdBy: String(t.createdBy || "")
         })),
-        akDieselLogs: arr(o.akDieselLogs).map((d, i) => ({
+        akDieselLogs: arr(o.akDieselLogs).map((d, i) => ({ ...d,
             id: sid(d.id) || ("dl_" + Date.now() + "_" + i),
             date: normalizeDate(d.date || today()), time: String(d.time || ""),
             source: ["bunk", "can", "nsr"].includes(d.source) ? d.source : "bunk",
@@ -4069,7 +4070,7 @@ function normalizeDB(o) {
             id: sid(m.id) || ("mt_" + Date.now() + "_" + i),
             date: normalizeDate(m.date || today()), desc: String(m.desc || ""),
             workshop: String(m.workshop || ""), odometer: num(m.odometer, 0), cost: num(m.cost, 0),
-            createdBy: String(m.createdBy || "")
+            createdBy: String(m.createdBy || ""), updatedAt: num(m.updatedAt, 0)
         })),
         approvals: arr(o.approvals).map(ap => ({
             id: sid(ap.id) || uid("apr"), type: String(ap.type || ""),
@@ -4080,7 +4081,7 @@ function normalizeDB(o) {
             id: sid(k.id) || ("km_" + Date.now() + "_" + i),
             date: normalizeDate(k.date || today()),
             startKm: num(k.startKm, 0), endKm: num(k.endKm, 0), totalKm: num(k.totalKm, 0),
-            dieselLitres: num(k.dieselLitres, 0), dieselCost: num(k.dieselCost, 0)
+            dieselLitres: num(k.dieselLitres, 0), dieselCost: num(k.dieselCost, 0), updatedAt: num(k.updatedAt, 0)
         })),
         akVehicleDocs: (o.akVehicleDocs && typeof o.akVehicleDocs === "object") ? {
             vehicleNo: String(o.akVehicleDocs.vehicleNo || "TN63BH0639"),
@@ -4221,6 +4222,10 @@ function logAct(db, action, detail) {
     if (db.activity.length > 300) db.activity.splice(0, db.activity.length - 300);
 }
 function toTrash(db, type, data, label) {
+    if (data && type === "trip") (db.akDieselLogs || []).forEach(d => { if (String(d.linkedTripId || "") === String(data.id)) { data.linkedDieselId = d.id; akUnsetLink(d); } });
+    if (data && type === "ak_diesel" && data.linkedTripId) (db.akTrips || []).forEach(t => {
+        if (String(t.id) === String(data.linkedTripId)) { t.dieselCost = Math.max(0, Number(t.dieselCost || 0) - Number(data.cost || 0)); t.linkedDieselId = ""; }
+    });
     if (data && data.id !== undefined) { db.settings = db.settings || {}; db.settings.deletedIds = db.settings.deletedIds || {}; db.settings.deletedIds[String(data.id)] = Date.now(); }
     db.trash.unshift({ id: uid("t"), type, label, deletedAt: new Date().toISOString(), by: currentUserName, data: JSON.parse(JSON.stringify(data)) });
     if (db.trash.length > 60) db.trash.length = 60;
@@ -4303,7 +4308,29 @@ async function sha256HexClient(str) {
     }
     return pureSha256Hex(str);
 }
-async function pushToCloud(db) {
+let _pushToCloudTimer = null;
+function pushToCloud(db) {
+    if (_pushToCloudTimer) clearTimeout(_pushToCloudTimer);
+    _pushToCloudTimer = setTimeout(() => { _pushToCloudTimer = null; _doPushToCloud(loadDB()); }, 650);
+}
+if (typeof document !== "undefined" && !window._akFlushBound) {
+    window._akFlushBound = true;
+    const _flush = () => {
+        if (_pushToCloudTimer) {
+            clearTimeout(_pushToCloudTimer);
+            _pushToCloudTimer = null;
+            try {
+                const cfg = getCloudCfg(), url = cfg.url, stoken = getSessionToken();
+                if (url && !url.includes("000000") && stoken && navigator.onLine !== false) {
+                    fetch(url, { method: "POST", keepalive: true, headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "save_db", sessionToken: stoken, data: loadDB() }) }).catch(() => {});
+                }
+            } catch (e) {}
+        }
+    };
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") _flush(); });
+    window.addEventListener("pagehide", _flush);
+}
+async function _doPushToCloud(db) {
     const cfg = getCloudCfg(), url = cfg.url;
     if (!url || url.includes("000000")) return;
     const statusEl = $("cloud-status-text");
@@ -4370,6 +4397,8 @@ window.syncCustomerCatalog = async function () {
     } catch (e) {}
 };
 window.syncFromCloud = async function (manual = false, silentLoginSync = false) {
+    const _editingGuard = (typeof anyOverlayOpen === "function" && anyOverlayOpen()) || currentRoute === "new-bill" || (typeof currentEditingTripId !== "undefined" && currentEditingTripId !== null);
+    if (!manual && _editingGuard) return;
     const cfg = getCloudCfg(), url = cfg.url;
     const statusEl = $("cloud-status-text"), workerNoteEl = $("worker-sync-note");
     if (!url || url.includes("000000")) return;
@@ -4417,16 +4446,21 @@ window.syncFromCloud = async function (manual = false, silentLoginSync = false) 
             };
             const delMap = { ...((data.settings && data.settings.deletedIds) || {}), ...((localDB.settings && localDB.settings.deletedIds) || {}) };
             incoming.settings.deletedIds = delMap;
-            if ((localDB._lastSyncAt || 0) > (data._lastSyncAt || 0)) {
-                ["bills","customers","inventory","workers","events","repairs","purchases","assignments","akTrips","akHiredVehicles","akDailyKm","akDieselLogs","akMaintLogs","akPurchases","outsideMaterials","exchanges"].forEach(k => {
-                    if (Array.isArray(localDB[k]) && localDB[k].length) incoming[k] = mergeById(localDB[k], incoming[k]).filter(x => !x || !x.id || !delMap[String(x.id)]);
-                });
-                if (Array.isArray(localDB.settings && localDB.settings.akRegulars) && localDB.settings.akRegulars.length) {
-                    const regMap = new Map();
-                    (incoming.settings.akRegulars || []).forEach(r => { if (r && r.key) regMap.set(r.key, r); });
-                    localDB.settings.akRegulars.forEach(r => { if (r && r.key) regMap.set(r.key, r); });
-                    incoming.settings.akRegulars = Array.from(regMap.values());
+            const _syncKeys = ["bills","customers","inventory","workers","events","repairs","purchases","assignments","akTrips","akHiredVehicles","akDailyKm","akDieselLogs","akMaintLogs","akPurchases","outsideMaterials","exchanges"];
+            const _hasLocalNewer = (localDB._lastSyncAt || 0) >= (data._lastSyncAt || 0) || _syncKeys.some(k => Array.isArray(localDB[k]) && localDB[k].some(x => x && (x.updatedAt || 0) > (data._lastSyncAt || 0)));
+            _syncKeys.forEach(k => {
+                if (Array.isArray(localDB[k]) && localDB[k].length) {
+                    incoming[k] = mergeById(localDB[k], incoming[k]);
                 }
+                if (Array.isArray(incoming[k])) {
+                    incoming[k] = incoming[k].filter(x => !x || x.id === undefined || !delMap[String(x.id)]);
+                }
+            });
+            if (_hasLocalNewer && Array.isArray(localDB.settings && localDB.settings.akRegulars) && localDB.settings.akRegulars.length) {
+                const regMap = new Map();
+                (incoming.settings.akRegulars || []).forEach(r => { if (r && r.key) regMap.set(r.key, r); });
+                localDB.settings.akRegulars.forEach(r => { if (r && r.key) regMap.set(r.key, r); });
+                incoming.settings.akRegulars = Array.from(regMap.values());
             }
             const locStTs = (localDB.settings && localDB.settings.settingsUpdatedAt) || 0;
             const incStTs = (incoming.settings && incoming.settings.settingsUpdatedAt) || 0;
@@ -4763,7 +4797,7 @@ window.submitNsrAdminReset = async function () {
 
 /* Language & Theme */
 const EN_DICT = [
-["உரிமையாளர் மட்டும்","Owner only"],["உள்நுழை","Login"],["வெளியேறு","Logout"],["போன் எண்","Phone"],["போன் நம்பர்","Phone Number"],["உங்களது PIN நம்பர்","Your PIN"],["திரும்பு","Back"],
+["உரிமையாளர் மட்டும்","Owner only"],["உள்நுழைவு","Login"],["உள்நுழை","Login"],["வெளியேறு","Logout"],["போன் எண்","Phone"],["போன் நம்பர்","Phone Number"],["உங்களது PIN நம்பர்","Your PIN"],["திரும்பு","Back"],
 ["புதிய பில்","New Bill"],["வாடிக்கையாளர்கள்","Customers"],["பொருள் கணக்கு","Inventory"],["நிகழ்ச்சி விவரம்","Events"],["ஆப்பரேட்டர்கள்","Operators"],["ரிப்பேரிங்","Repairs"],
 ["புதிய கொள்முதல்","New Purchase"],["பில்கள்","Bills"],["பில் எண்","Bill No"],["திரும்ப வந்தது","Return"],["பணம் செலுத்தல்","Payment"],["சேமி","Save"],["நீக்கப்பட்டது","Deleted"],
 ["மொத்தம்","Total"],["முன்பணம்","Advance"],["பாக்கி","Balance"],["வருமானம்","Income"],["செலவு","Expense"],["லாபம்","Profit"],["நிகர லாபம்","Net Profit"],["ரிப்போர்ட்","Report"],
@@ -4971,14 +5005,25 @@ function updateToggleButtons() {
     ["btn-lang", "lg-lang"].forEach(id => { const e = $(id); if (e) e.textContent = prefs.lang === "en" ? "தமிழ்" : "EN"; });
 }
 function applyTheme() { document.body.classList.toggle("dark", !!prefs.dark); updateToggleButtons(); }
-function setLang(l) {
-    prefs.lang = l; savePrefs();
-    document.documentElement.lang = l === "en" ? "en" : "ta";
+window.setLang = function setLang(l) {
+    prefs.lang = l === "en" ? "en" : "ta"; savePrefs();
+    try {
+        const db = loadDB();
+        db.settings = db.settings || {};
+        db.settings.lang = prefs.lang;
+        safeStorageSet(DB_KEY, JSON.stringify(db));
+    } catch (e) {}
+    document.documentElement.lang = prefs.lang;
     startObserver();
-    if (l === "en") { langNode(document.body); } else { revertLang(); }
+    if (prefs.lang === "en") { langNode(document.body); } else { revertLang(); }
     updateToggleButtons();
     if (typeof refresh === "function" && currentUserRole) {
-        setTimeout(() => { refresh(); langNode(document.body); }, 30);
+        setTimeout(() => {
+            refresh();
+            if (typeof renderAkMaintV2 === "function" && document.getElementById("ak-maint-v2-root")) renderAkMaintV2();
+            if (typeof renderSettingsPage === "function" && currentRoute === "settings") renderSettingsPage($("app-view"));
+            if (prefs.lang === "en") langNode(document.body);
+        }, 30);
     }
 }
 window.toggleTheme = function () { prefs.dark = !prefs.dark; savePrefs(); applyTheme(); };
@@ -5015,7 +5060,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 restored = true;
                 startApp(sess);
                 const url = getCloudCfg().url;
-                if (url && !url.includes("000000") && navigator.onLine !== false) {
+                if (url && !url.includes("000000") && navigator.onLine !== false && !String(sess.sessionToken || "").startsWith("offline_")) {
                     fetch(url + "?action=verify_session&sessionToken=" + encodeURIComponent(sess.sessionToken))
                         .then(r => r.json())
                         .then(v => {
@@ -5181,7 +5226,7 @@ function startApp(sessMeta) {
     $("role-badge").textContent = isAdmin() ? ("👑 " + currentUserName + " (Admin)") : ("👤 Member: " + currentUserName);
     $("btn-settings").style.display = isAdmin() ? "inline-flex" : "none";
     homeMode = isAdmin1() ? "hub" : "nsr"; draftItems = []; billFilter = { q: "", status: "all", from: "", to: "" }; billLimit = 30; custQuery = "";
-    akSubTab = "menu"; navigateTo("transport", false);
+    akSubTab = (loadDB().settings && loadDB().settings.akStartTab) ? loadDB().settings.akStartTab : "menu"; navigateTo("transport", false);
     if (!(sessMeta && sessMeta.skipInitialSync)) syncFromCloud(false, false);
     if (isAdmin()) { autoBackup(); setTimeout(nsrBackupReminder, 1500); }
     try {
@@ -5707,7 +5752,7 @@ window.calcAkDashTotals = function (db) {
     const billed = sumArr(revTrips, t => Math.max(0, (t.rentAmount || 0) + (t.tollCharge || 0) - (t.discount || 0)));
     const pending = sumArr(revTrips.filter(t => (t.payMethod || "Cash") === "Pending"), t => Math.max(0, (t.rentAmount || 0) + (t.nsrRent || 0) + (t.tollCharge || 0) - (t.discount || 0)));
     const collected = Math.max(0, billed - pending);
-    const dieselExp = sumArr(trips, t => t.dieselCost || 0) + sumArr(db.akDieselLogs || [], d => d.cost || 0) + sumArr(db.akDailyKm || [], k => k.dieselCost || 0);
+    const dieselExp = sumArr(trips, t => akLooseTripDiesel(db, t)) + sumArr(db.akDieselLogs || [], d => d.cost || 0) + sumArr(db.akDailyKm || [], k => k.dieselCost || 0);
     const hiredExp = sumArr(trips, t => t.outsideVehicleCost || 0);
     const maintExp = sumArr(db.akMaintLogs || [], m => m.cost || 0) + sumArr(db.akPurchases || [], p => p.amount || 0);
     const expenses = dieselExp + hiredExp + maintExp;
@@ -5764,7 +5809,7 @@ window.shareQuickDateSummary = function (scope, copyOnly) {
     if (scope === "ak") {
         const dTrips = getAkTrips().filter(t => normalizeDate(t.date) === dt);
         const tot = sumArr(dTrips.filter(t => t.payMethod !== "Own Use" && !isOutsideRentalTrip(t)), t => Math.max(0, (t.rentAmount || 0) - (t.discount || 0)));
-        const dies = sumArr((db.akDieselLogs || []).filter(d => d.date === dt), d => d.cost || 0) + sumArr(dTrips, t => t.dieselCost || 0);
+        const dies = sumArr((db.akDieselLogs || []).filter(d => d.date === dt), d => d.cost || 0) + sumArr(dTrips, t => akLooseTripDiesel(db, t));
         txt = `*🚚 AK TRANSPORT - ${fmtD(dt)} கணக்கு*\nடிரிப்கள்: ${dTrips.length}\nவாடகை: *₹${tot}*\nடீசல்: ₹${dies}\n\n` + (dTrips.map((t, i) => `${i + 1}. ${t.customerName} (${tripRouteText(t)}) - ₹${t.rentAmount || 0}`).join("\n") || "பதிவுகள் இல்லை");
     } else {
         const dBills = (db.bills || []).filter(b => normalizeDate(b.givenDate) === dt && b.status !== "Cancelled");
@@ -6045,61 +6090,552 @@ window.initNsrScrollspy = function (navId) {
     }, 60);
 };
 
-function renderSettingsPage(el) {
-    if (!el) el = $("app-view");
-    const db = loadDB();
-    const isDark = document.body.classList.contains("dark");
-    const trashCnt = (db.trash || []).length;
-    const syncTime = $("last-sync-time") ? $("last-sync-time").textContent : "";
-    el.innerHTML = `
-        <nav id="set-spy" class="nsr-scrollspy" aria-label="Settings Sections">
-                        <a class="nsr-spy-link" href="#set-sec-privacy">🔐 கடை</a>
-            <a class="nsr-spy-link" href="#set-sec-trash">♻️ Trash</a>
-            <a class="nsr-spy-link" href="#set-sec-backup">💾 Backup</a>
-            <a class="nsr-spy-link" href="#set-sec-sync">☁️ Sync</a>
-        </nav>
+window._akSetSection = null;
+window._akSetOpenAcc = window._akSetOpenAcc || {};
+window.akToggleSetAcc = function (id) {
+    window._akSetOpenAcc[id] = !window._akSetOpenAcc[id];
+    renderSettingsPage($("app-view"));
+};
 
-        <div class="acc-card" id="set-sec-privacy">
-            <div class="acc-head" onclick="toggleSetAcc('privacy')">
-                <span>🔐 Privacy, Admins & கடை விவரம்</span>
-                <span class="acc-pill">Owner Only ${window._openSetAcc.privacy ? "▾" : "▸"}</span>
-            </div>
-            ${window._openSetAcc.privacy ? `<div style="margin-top:10px;"><div style="display:flex;gap:6px;"><button type="button" class="btn btn-primary btn-sm" style="flex:1;" onclick="openSettingsModal('sec')">🔐 Admin &amp; Password</button><button type="button" class="btn btn-soft btn-sm" style="flex:1;" onclick="openSettingsModal()">⚙️ Admin &amp; Logo</button></div></div>` : ""}
-        </div>
-        <div class="acc-card" id="set-sec-trash">
-            <div class="acc-head" onclick="toggleSetAcc('trash')">
-                <span>♻️ ரீசைக்கிளிங் விவரம் (Trash)</span>
-                <span class="acc-pill">${trashCnt} ${window._openSetAcc.trash ? "▾" : "▸"}</span>
-            </div>
-            ${window._openSetAcc.trash ? `<div style="margin-top:10px;display:flex;gap:6px;">
-                <button type="button" class="btn btn-soft btn-sm" style="flex:1;" onclick="navigateTo('transport');setAkTab('aktrash')">🚚 AK குப்பைத் தொட்டி</button>
-            </div>` : ""}
-        </div>
-        <div class="acc-card" id="set-sec-backup">
-            <div class="acc-head" onclick="toggleSetAcc('backup')">
-                <span>💾 பேக்கப் (Backup / Restore)</span>
-                <span class="acc-pill">${fmtD(today())} ${window._openSetAcc.backup ? "▾" : "▸"}</span>
-            </div>
-            ${window._openSetAcc.backup ? `<div style="margin-top:10px;display:flex;gap:6px;flex-wrap:wrap;">
-                <button type="button" class="btn btn-primary btn-sm" style="flex:1;" onclick="exportBackupJSON()">📥 JSON Backup</button>
-                <button type="button" class="btn btn-soft btn-sm" style="flex:1;" onclick="openSettingsModal()">📤 Restore / Import</button>
-            </div>` : ""}
-        </div>
-        <div class="acc-card" id="set-sec-sync">
-            <div class="acc-head" onclick="toggleSetAcc('sync')">
-                <span>☁️ Google Sheet Sync</span>
-                <span class="acc-pill" style="background:var(--green-bg);color:var(--green);">✅ இணைக்கப்பட்டது ${window._openSetAcc.sync ? "▾" : "▸"}</span>
-            </div>
-            ${window._openSetAcc.sync ? `<div style="margin-top:10px;">
-                <div class="muted" style="margin-bottom:6px;">கடைசி Sync: ${esc(syncTime || "Live")}</div>
-                <button type="button" class="btn btn-green btn-full btn-sm" onclick="syncAllToCloud()">🔄 இப்போது Sync செய்</button>
-            </div>` : ""}
-        </div>`;
-    initNsrScrollspy("set-spy");
+window.akApplyDisplayAndLockPrefs = function () {
+    try {
+        const db = loadDB(), st = db.settings || {};
+        const dsMap = { small: 0.90, standard: 1.0, large: 1.07, largest: 1.15 };
+        const dsZoom = dsMap[st.akDisplaySize || "standard"] || 1.0;
+        const t = typeof window.nsrGetTheme === "function" ? window.nsrGetTheme() : {};
+        const fontPct = t.fontScale || 100;
+        const fontMul = fontPct / 100;
+        const fw = Number(st.akFontWidth || 0);
+        const lsPx = fw ? (fw * 0.45).toFixed(2) + "px" : "normal";
+        const fx = st.akDynamicFx || "smooth";
+        document.body.dataset.akFx = fx;
+        document.body.classList.toggle("no-3d", fx === "none");
+
+        let dyn = document.getElementById("ak-display-dyn-css");
+        if (!dyn) { dyn = document.createElement("style"); dyn.id = "ak-display-dyn-css"; document.head.appendChild(dyn); }
+        let css = `
+            #app-view { zoom: ${dsZoom}; }
+            ${fontPct !== 100 ? `#app-view .card, #app-view .list-card, #app-view .menu-title, #app-view .muted, #app-view .form-label, #app-view .form-input, #app-view .btn { font-size: calc(1em * ${fontMul.toFixed(2)}) !important; }` : ""}
+            ${fw !== 0 ? `#app-view, #app-view * { letter-spacing: ${lsPx} !important; }` : ""}
+        `;
+        if (fx === "glow") {
+            css += `
+            body[data-ak-fx="glow"] .card, body[data-ak-fx="glow"] .list-card, body[data-ak-fx="glow"] .menu-card {
+                box-shadow: 0 0 16px rgba(59,130,246,0.28), 0 4px 12px rgba(0,0,0,0.08) !important;
+                border-color: rgba(59,130,246,0.45) !important;
+                transition: box-shadow .3s ease, transform .25s ease !important;
+            }
+            body[data-ak-fx="glow"] .ak-onboard-box { box-shadow: 0 0 28px rgba(59,130,246,0.45) !important; }`;
+        } else if (fx === "tilt3d") {
+            css += `
+            body[data-ak-fx="tilt3d"] .card, body[data-ak-fx="tilt3d"] .menu-card {
+                transform: perspective(700px) rotateX(1.5deg) !important;
+                box-shadow: 0 10px 22px rgba(15,23,42,0.14), 0 2px 0 rgba(255,255,255,0.4) inset !important;
+                transition: transform .25s ease, box-shadow .25s ease !important;
+            }
+            body[data-ak-fx="tilt3d"] .menu-card:active, body[data-ak-fx="tilt3d"] .list-card:active {
+                transform: perspective(700px) scale(0.97) rotateX(3deg) !important;
+            }`;
+        } else if (fx === "smooth") {
+            css += `body[data-ak-fx="smooth"] .card, body[data-ak-fx="smooth"] .list-card, body[data-ak-fx="smooth"] .menu-card { transition: all .28s cubic-bezier(.22,1,.36,1) !important; }`;
+        }
+        if ((t.iconPack || "") === "neon") {
+            css += `
+            .menu-icon-wrap, .adm1-c-ico, .akm-ico {
+                box-shadow: 0 0 12px rgba(56,189,248,0.65), 0 0 22px rgba(168,85,247,0.45) !important;
+                border: 1.5px solid rgba(56,189,248,0.8) !important;
+                background: linear-gradient(135deg, #0f172a, #1e1b4b) !important;
+                color: #38bdf8 !important;
+            }`;
+        }
+        dyn.textContent = css;
+
+        const lockImg = document.getElementById("ak-lock-dost-img");
+        if (lockImg && st.akLockPhoto) lockImg.src = st.akLockPhoto;
+        const lockSub = document.querySelector("#ak-onboard-splash .ak-onboard-sub");
+        if (lockSub && st.akLockText) lockSub.innerHTML = esc(st.akLockText).replace(/\n/g, "<br>");
+    } catch (e) {}
+};
+if (typeof document !== "undefined") {
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => setTimeout(window.akApplyDisplayAndLockPrefs, 80));
+    else setTimeout(window.akApplyDisplayAndLockPrefs, 80);
 }
-window.renderWaFormatHub = renderWaFormatHub;
-window.renderSettingsPage = renderSettingsPage;
 
+window.akSaveSettingsField = function (updates, toastMsg) {
+    const db = loadDB(); db.settings = db.settings || {};
+    Object.assign(db.settings, updates);
+    db.settings.settingsUpdatedAt = Date.now();
+    saveDB(db);
+    window.akApplyDisplayAndLockPrefs();
+    if (typeof syncSidebarInfo === "function") syncSidebarInfo();
+    if (toastMsg) showToast(toastMsg);
+};
+
+window.akUploadLockPhoto = function (input) {
+    const file = input && input.files && input.files[0]; if (!file) return;
+    const rd = new FileReader();
+    rd.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+            const c = document.createElement("canvas");
+            const maxW = 720, sc = Math.min(1, maxW / img.width);
+            c.width = Math.round(img.width * sc); c.height = Math.round(img.height * sc);
+            c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+            window.akSaveSettingsField({ akLockPhoto: c.toDataURL("image/webp", 0.78) }, "✅ Lock Screen Photo saved!");
+            renderSettingsPage($("app-view"));
+        };
+        img.src = rd.result;
+    };
+    rd.readAsDataURL(file);
+};
+
+window.akUploadAppLogo = function (input) {
+    const file = input && input.files && input.files[0]; if (!file) return;
+    const rd = new FileReader();
+    rd.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+            const c = document.createElement("canvas");
+            const maxW = 360, sc = Math.min(1, maxW / img.width);
+            c.width = Math.round(img.width * sc); c.height = Math.round(img.height * sc);
+            c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+            const webp = c.toDataURL("image/webp", 0.82);
+            try { localStorage.setItem("NSR_LOGO_V1", webp); } catch (e) {}
+            window.akSaveSettingsField({ customLogo: webp }, "✅ Invoice Logo saved!");
+            if (typeof refreshLogoUI === "function") refreshLogoUI();
+            renderSettingsPage($("app-view"));
+        };
+        img.src = rd.result;
+    };
+    rd.readAsDataURL(file);
+};
+
+window.akCalcStorageBreakdown = function (db) {
+    const kb = (v) => Math.round((new Blob([JSON.stringify(v || {})]).size) / 1024 * 10) / 10;
+    const st = db.settings || {};
+    const photoBytes = new Blob([JSON.stringify({ a: st.akAdminPhoto || "", b: st.akLockPhoto || "", c: st.customLogo || "", d: st.akCustomerPhotos || {}, e: localStorage.getItem("nsr_icon_overrides") || "" })]).size;
+    const linksSettings = { upiId: st.upiId, akUpiId: st.akUpiId, gpayPhone: st.gpayPhone, akGpayPhone: st.akGpayPhone, mapsUrl: st.mapsUrl, custUrl: st.custUrl, instaUrl: st.instaUrl, savedBunks: st.savedBunks, savedPlaces: st.savedPlaces, customMenus: st.customMenus, akRegulars: st.akRegulars };
+    const rows = [
+        { icon: "🚚", ta: "டிரிப் பதிவுகள் (Trips)", en: "Trips Data", kb: kb(db.akTrips || []) },
+        { icon: "⛽", ta: "டீசல் லாக் (Diesel)", en: "Diesel Logs", kb: kb(db.akDieselLogs || []) },
+        { icon: "🛠️", ta: "மெயின்டனன்ஸ் & Odo", en: "Maintenance & Odo", kb: kb({ m: db.akMaintLogs || [], k: db.akDailyKm || [], d: db.akDostMaint || {} }) },
+        { icon: "🧾", ta: "பில் & கஸ்டமர்", en: "Bills & Customers", kb: kb({ b: db.bills || [], c: db.customers || [] }) },
+        { icon: "🖼️", ta: "போட்டோ, ப்ரொஃபைல் & ஐகான்", en: "Photos, Profile & Icons", kb: Math.round(photoBytes / 1024 * 10) / 10 },
+        { icon: "🔗", ta: "Settings & Links (ID, Maps, Places)", en: "Settings & Links (ID, Maps, Places)", kb: kb(linksSettings) },
+        { icon: "♻️", ta: "Trash & Backups", en: "Trash & Backups", kb: kb({ t: db.trash || [], bk: localStorage.getItem("NSR_BACKUPS_V1") || "" }) }
+    ];
+    let totalUsedBytes = 0;
+    try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); totalUsedBytes += (k.length + (localStorage.getItem(k) || "").length) * 2; } } catch (e) {}
+    const usedKb = Math.round(totalUsedBytes / 1024), maxKb = 5120, pct = Math.min(100, Math.round((usedKb / maxKb) * 100));
+    return { rows, usedKb, maxKb, pct };
+};
+
+window.akApplyJsonPatch = function () {
+    const raw = (document.getElementById("ak-sys-json") || {}).value || "";
+    if (!raw.trim()) return showToast("⚠️ JSON கோடை உள்ளிடவும்!");
+    try {
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== "object") return showToast("⚠️ Invalid JSON Object!");
+        const db = loadDB();
+        if (parsed.settings && typeof parsed.settings === "object") Object.assign(db.settings, parsed.settings);
+        ["akTrips","akDieselLogs","akDailyKm","akMaintLogs","bills","customers","inventory"].forEach(k => { if (Array.isArray(parsed[k])) db[k] = parsed[k]; });
+        saveDB(db);
+        showToast("✅ JSON Update applied!");
+        renderSettingsPage($("app-view"));
+    } catch (e) { showToast("❌ JSON Error: " + e.message); }
+};
+
+window.akApplyCssPatch = function () {
+    const css = (document.getElementById("ak-sys-css") || {}).value || "";
+    safeStorageSet("nsr_dev_css", css);
+    if (typeof applyDevCustomCss === "function") applyDevCustomCss();
+    else {
+        let el = document.getElementById("ak-sys-custom-css");
+        if (!el) { el = document.createElement("style"); el.id = "ak-sys-custom-css"; document.head.appendChild(el); }
+        el.textContent = css;
+    }
+    showToast("✅ CSS Update applied!");
+};
+
+window.akSaveSecPasswordInline = async function () {
+    const curP = ($("set-sec-curp") || {}).value || "";
+    const newU = ($("set-sec-user") || {}).value.trim();
+    const newP = ($("set-sec-newp") || {}).value || "";
+    if (!newU && !newP) return showToast("⚠️ Username அல்லது புதிய Password உள்ளிடவும்!");
+    if (!curP) return showToast("⚠️ தற்போதைய Password கட்டாயம் தேவை!");
+    const db = loadDB();
+    const ok = await verifyAdminPass(db.adminAuth, curP);
+    if (!ok) return showToast("❌ தற்போதைய Password தவறு!");
+    db.adminAuth = db.adminAuth || {};
+    if (newU) {
+        db.adminAuth.user = newU;
+        if (Array.isArray(db.adminUsers) && db.adminUsers[0]) db.adminUsers[0].user = newU;
+        currentUserName = newU;
+    }
+    if (newP) {
+        const salt = uid("s");
+        const alg = "pbkdf2";
+        const newHash = await hashSecret(newP, salt, alg);
+        const srvHash = await sha256HexClient(salt + "|" + newP);
+        db.adminAuth.salt = salt; db.adminAuth.alg = alg; db.adminAuth.hash = newHash; db.adminAuth.serverHash = srvHash;
+        delete db.adminAuth.pass;
+        if (Array.isArray(db.adminUsers) && db.adminUsers[0]) {
+            Object.assign(db.adminUsers[0], { salt, alg, hash: newHash, serverHash: srvHash });
+            delete db.adminUsers[0].pass;
+        }
+    }
+    saveDB(db);
+    if ($("set-sec-curp")) $("set-sec-curp").value = "";
+    if ($("set-sec-newp")) $("set-sec-newp").value = "";
+    if (typeof syncSidebarInfo === "function") syncSidebarInfo();
+    showToast("✅ Username / Password பாதுகாப்பாக மாற்றப்பட்டது!");
+};
+
+window.renderSettingsPage = function renderSettingsPage(el) {
+    if (!el) el = $("app-view");
+    const db = loadDB(), st = db.settings || {};
+    const en = (typeof prefs !== "undefined" && prefs.lang === "en") || document.documentElement.lang === "en";
+    const T = (ta, enTxt) => en ? enTxt : ta;
+    const vDocs = typeof getVehicleDocs === "function" ? getVehicleDocs() : { vehicleNo: "TN63BH0639", fcExpiry: "", insuranceExpiry: "", pollutionExpiry: "" };
+    const trashCnt = (db.trash || []).filter(t => t && t.label && (typeof AK_TRASH_TYPES !== "undefined" ? AK_TRASH_TYPES.includes(t.type) : false)).length;
+    const syncTime = $("last-sync-time") ? $("last-sync-time").textContent : "Live";
+    const photo = st.akAdminPhoto || (function(){ try { return localStorage.getItem("AK_ADMIN_PHOTO_V1") || ""; } catch(e){ return ""; } })();
+    const uname = (st.profileName && st.profileName.trim()) ? st.profileName.trim() : ((typeof currentUserName !== "undefined" && currentUserName) ? currentUserName : "Arunkumar");
+    const sec = window._akSetSection;
+
+    const acc = (id, title, body, defOpen = false) => {
+        const isOpen = (id in window._akSetOpenAcc) ? !!window._akSetOpenAcc[id] : defOpen;
+        return `<div class="acc-card" style="margin-bottom:8px;">
+          <div class="acc-head" onclick="akToggleSetAcc('${id}')">
+            <span>${title}</span>
+            <span class="acc-pill">${isOpen ? "▾" : "▸"}</span>
+          </div>
+          ${isOpen ? `<div style="margin-top:10px;">${body}</div>` : ""}
+        </div>`;
+    };
+
+    if (!sec) {
+        const cats = [
+            { id: "account", ico: "👤", bg: "#dbeafe", col: "#1d4ed8", title: T("1. அக்கவுண்ட் & வண்டி விவரம்", "1. Account & Vehicle Details"), sub: `${uname} • ${vDocs.vehicleNo || "TN63BH0639"} • UPI & Maps Link` },
+            { id: "notif", ico: "🔔", bg: "#fef3c7", col: "#b45309", title: T("2. நோட்டிபிகேஷன்", "2. Notifications & Status"), sub: T("மெயின்டனன்ஸ், ஆவணங்கள் & பில் ஸ்டேட்டஸ்", "Maintenance, Docs & Bill Status Alerts") },
+            { id: "display", ico: "🎨", bg: "#ede9fe", col: "#6d28d9", title: T("3. டிஸ்ப்ளே (Display)", "3. Display & Font"), sub: T("Light/Dark, தமிழ்/EN, Font Size/Width, 4 Display Sizes", "Light/Dark, Language, Font Size/Width, Display Size") },
+            { id: "lock", ico: "📱", bg: "#dcfce7", col: "#15803d", title: T("4. ஹோம், லாக் ஸ்கிரீன் & ஐகான்ஸ்", "4. Home, Lock Screen & Icons"), sub: T("Lock Photo, Text, Dynamic Effects, Icons", "Lock Photo, Text, Dynamic Effects, Icons") },
+            { id: "menus", ico: "🗂️", bg: "#cffafe", col: "#0e7490", title: T("5. மெனுக்கள் (Menus)", "5. Menus & Layout"), sub: T("பெயர், போட்டோ/ஐகான், வரிசை & புதிய மெனு", "Name, Photo/Icon, Order & Add Menu") },
+            { id: "security", ico: "🔐", bg: "#fee2e2", col: "#b91c1c", title: T("6. செக்யூரிட்டி & பிரைவசி", "6. Security & Privacy"), sub: T(`Password, Security, Cloud Sync & Trash (${trashCnt})`, `Password, Security, Cloud Sync & Trash (${trashCnt})`) },
+            { id: "storage", ico: "💾", bg: "#e0e7ff", col: "#3730a3", title: T("7. ஸ்டோரேஜ் (Storage)", "7. Storage & Backup"), sub: T("டிரிப், டீசல், போட்டோ, ID/Maps அளவு & பேக்கப்", "Trips, Diesel, Photos, ID/Maps Size & Backup") },
+            { id: "update", ico: "🚀", bg: "#fce7f3", col: "#be185d", title: T("8. சிஸ்டம் அப்டேட்", "8. System Update (CSS / JSON)"), sub: T("CSS / JSON Paste Update & Reset", "Paste CSS / JSON Update & Reset") },
+            { id: "about", ico: "ℹ️", bg: "#f1f5f9", col: "#334155", title: T("9. அபௌட் அப்ளிகேஷன்", "9. About Application"), sub: T("App Icon, Process, Cloud & Linked Services", "App Icon, Process, Cloud & Linked Services") }
+        ];
+        el.innerHTML = `<div class="notranslate" style="padding-top:8px;">
+          <div class="card" style="padding:12px;margin-bottom:10px;display:flex;align-items:center;gap:12px;cursor:pointer;" onclick="window._akSetSection='account';renderSettingsPage()">
+            <div style="width:52px;height:52px;border-radius:50%;overflow:hidden;background:linear-gradient(135deg,#1d4ed8,#0ea5e9);color:#fff;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:900;flex-shrink:0;">
+              ${photo ? `<img src="${photo}" style="width:100%;height:100%;object-fit:cover;">` : esc(uname.charAt(0).toUpperCase())}
+            </div>
+            <div style="flex:1;min-width:0;">
+              <div style="font-size:15.5px;font-weight:900;">${esc(uname)}</div>
+              <div class="muted" style="font-size:12px;">🚚 ${esc(vDocs.vehicleNo || "TN63BH0639")} • ${esc(st.akUpiId || st.upiId || T("UPI Set செய்யவில்லை", "No UPI Set"))}</div>
+            </div>
+            <span class="badge badge-blue">${T("எடிட் ›", "Edit ›")}</span>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            ${cats.map(c => `
+              <div class="list-card" style="padding:11px 12px;margin:0;cursor:pointer;display:flex;align-items:center;gap:11px;" onclick="window._akSetSection='${c.id}';renderSettingsPage()">
+                <div style="width:38px;height:38px;border-radius:11px;background:${c.bg};color:${c.col};display:flex;align-items:center;justify-content:center;font-size:19px;flex-shrink:0;">${c.ico}</div>
+                <div style="flex:1;min-width:0;">
+                  <div style="font-weight:900;font-size:13.5px;">${c.title}</div>
+                  <div class="muted" style="font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${c.sub}</div>
+                </div>
+                <span style="font-size:18px;color:var(--text-muted);">›</span>
+              </div>`).join("")}
+          </div>
+        </div>`;
+        return;
+    }
+
+    const backBar = `<div class="notranslate" style="padding-top:8px;"><button type="button" class="btn btn-soft btn-sm" style="margin-bottom:10px;" onclick="window._akSetSection=null;renderSettingsPage()">${T("← செட்டிங்ஸ் மெனு", "← Settings Menu")}</button>`;
+    const endWrap = `</div>`;
+
+    if (sec === "account") {
+        el.innerHTML = `${backBar}
+        ${acc("acc_prof", T("👤 ப்ரொஃபைல் & UPI ID", "👤 Profile & UPI ID"), `
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px;">
+            <div style="width:56px;height:56px;border-radius:50%;overflow:hidden;background:#1e40af;color:#fff;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:900;flex-shrink:0;">
+              ${photo ? `<img src="${photo}" style="width:100%;height:100%;object-fit:cover;">` : esc(uname.charAt(0).toUpperCase())}
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" onclick="if(typeof akEditAdminPhoto==='function')akEditAdminPhoto()">📷 ${T("Profile Photo மாற்று", "Change Profile Photo")}</button>
+          </div>
+          <div class="form-grid-2">
+            <div class="form-group"><label class="form-label">${T("பெயர்", "Name")}</label><input id="set-acc-name" class="form-input" value="${esc(uname)}"></div>
+            <div class="form-group"><label class="form-label">${T("போன் நம்பர்", "Phone Number")}</label><input id="set-acc-phone" class="form-input" value="${esc(st.akGpayPhone || st.shopPhone || "")}"></div>
+            <div class="form-group"><label class="form-label">UPI ID</label><input id="set-acc-upi" class="form-input" value="${esc(st.akUpiId || st.upiId || "")}" placeholder="name@okaxis"></div>
+            <div class="form-group"><label class="form-label">${T("வண்டி எண்", "Vehicle No")}</label><input id="set-acc-veh" class="form-input" value="${esc(vDocs.vehicleNo || "TN63BH0639")}"></div>
+          </div>
+          <button type="button" class="btn btn-primary btn-full btn-sm" onclick="
+            const nm=$('set-acc-name').value.trim();
+            const db0=loadDB(); db0.akVehicleDocs=Object.assign(getVehicleDocs(),{vehicleNo:$('set-acc-veh').value.trim()||'TN63BH0639'}); saveDB(db0);
+            akSaveSettingsField({profileName:nm,akGpayPhone:$('set-acc-phone').value.trim(),shopPhone:$('set-acc-phone').value.trim(),akUpiId:$('set-acc-upi').value.trim(),upiId:$('set-acc-upi').value.trim()}, '✅ Profile & UPI ID saved!');
+          ">💾 ${T("சேமி", "Save")}</button>
+        `, true)}
+        ${acc("acc_docs", T("📄 FC / Insurance / Pollution தேதிகள்", "📄 FC / Insurance / Pollution Dates"), `
+          <div class="form-grid-2">
+            <div class="form-group"><label class="form-label">FC Expiry</label><input type="date" id="set-doc-fc" class="form-input" value="${esc(vDocs.fcExpiry || "")}"></div>
+            <div class="form-group"><label class="form-label">Insurance Expiry</label><input type="date" id="set-doc-ins" class="form-input" value="${esc(vDocs.insuranceExpiry || "")}"></div>
+            <div class="form-group"><label class="form-label">Pollution (PUC)</label><input type="date" id="set-doc-puc" class="form-input" value="${esc(vDocs.pollutionExpiry || "")}"></div>
+          </div>
+          <button type="button" class="btn btn-primary btn-full btn-sm" onclick="
+            const cur=typeof getVehicleDocs==='function'?getVehicleDocs():{vehicleNo:'TN63BH0639'};
+            const upd=Object.assign({},cur,{fcExpiry:$('set-doc-fc').value,insuranceExpiry:$('set-doc-ins').value,pollutionExpiry:$('set-doc-puc').value});
+            const db0=loadDB(); db0.akVehicleDocs=upd; saveDB(db0); safeStorageSet('ak_vehicle_docs',JSON.stringify(upd));
+            if(typeof renderVehicleDocs==='function' && $('vehicleDocsDisplay')) renderVehicleDocs();
+            showToast('✅ வண்டி ஆவணத் தேதிகள் சேமிக்கப்பட்டது!');
+          ">💾 ${T("ஆவணத் தேதி சேமி", "Save Document Dates")}</button>
+        `)}
+        ${acc("acc_links", T("🔗 Google Maps, Catalog & Invoice Logo", "🔗 Google Maps, Catalog & Invoice Logo"), `
+          <div class="form-group"><label class="form-label">📍 Google Maps Link</label><input id="set-acc-maps" class="form-input" value="${esc(st.mapsUrl || "")}" placeholder="https://maps.google.com/..."></div>
+          <div class="form-grid-2">
+            <div class="form-group"><label class="form-label">Instagram / Catalog Link</label><input id="set-acc-insta" class="form-input" value="${esc(st.instaUrl || "")}"></div>
+            <div class="form-group"><label class="form-label">${T("பில் நன்றி வாசகம்", "Bill Thank You Note")}</label><input id="set-acc-note" class="form-input" value="${esc(st.thanksNote || "")}"></div>
+          </div>
+          <div style="display:flex;gap:8px;margin-bottom:8px;">
+            <label class="btn btn-soft btn-sm" style="flex:1;cursor:pointer;text-align:center;">🖼️ ${T("Logo மாற்று", "Change Logo")}<input type="file" accept="image/*" style="display:none;" onchange="akUploadAppLogo(this)"></label>
+            <button type="button" class="btn btn-primary btn-sm" style="flex:1;" onclick="akSaveSettingsField({mapsUrl:$('set-acc-maps').value.trim(),instaUrl:$('set-acc-insta').value.trim(),thanksNote:$('set-acc-note').value.trim()}, '✅ Links saved!')">💾 ${T("லிங்க் சேமி", "Save Links")}</button>
+          </div>
+        `)}
+        ${endWrap}`;
+        return;
+    }
+
+    if (sec === "notif") {
+        const akAlerts = typeof getAkAlerts === "function" ? getAkAlerts() : [];
+        const np = st.akNotifPrefs || { maint: true, docs: true, bills: true };
+        el.innerHTML = `${backBar}
+        ${acc("nt_toggles", T("🔔 அலர்ட் செட்டிங்ஸ்", "🔔 Alert Toggles"), `
+          <label class="ak-sb-item" style="cursor:pointer;"><span>🛠️ ${T("மெயின்டனன்ஸ் ஸ்டேட்டஸ்", "Maintenance Status Alerts")}</span><input type="checkbox" class="nsr-switch" ${np.maint!==false?"checked":""} onchange="const p=Object.assign({maint:true,docs:true,bills:true},loadDB().settings.akNotifPrefs||{});p.maint=this.checked;akSaveSettingsField({akNotifPrefs:p},'✅ Saved');"></label>
+          <label class="ak-sb-item" style="cursor:pointer;"><span>📄 ${T("FC / Insurance அலர்ட்", "Vehicle Docs Alerts")}</span><input type="checkbox" class="nsr-switch" ${np.docs!==false?"checked":""} onchange="const p=Object.assign({maint:true,docs:true,bills:true},loadDB().settings.akNotifPrefs||{});p.docs=this.checked;akSaveSettingsField({akNotifPrefs:p},'✅ Saved');"></label>
+          <label class="ak-sb-item" style="cursor:pointer;"><span>⏳ ${T("பாக்கி பில் அலர்ட்", "Pending Bill Reminders")}</span><input type="checkbox" class="nsr-switch" ${np.bills!==false?"checked":""} onchange="const p=Object.assign({maint:true,docs:true,bills:true},loadDB().settings.akNotifPrefs||{});p.bills=this.checked;akSaveSettingsField({akNotifPrefs:p},'✅ Saved');"></label>
+          <button type="button" class="btn btn-soft btn-sm btn-full" style="margin-top:6px;" onclick="if(typeof enableNotifications==='function'){enableNotifications();}else if(typeof Notification!=='undefined'){Notification.requestPermission().then(r=>showToast(r==='granted'?'🔔 Notifications Enabled!':'⚠️ Notification அனுமதி இல்லை'));}else{showToast('ℹ️ Browser Push Notification ஆதரிக்கவில்லை — ஆப் அலர்ட் ON-ல் உள்ளது');}">📲 ${T("Push Notification ஆன் செய்", "Enable Push Notifications")}</button>
+        `, true)}
+        ${acc("nt_list", T(`📋 தற்போதைய ஸ்டேட்டஸ் (${akAlerts.length})`, `📋 Live Status (${akAlerts.length})`), `
+          ${akAlerts.length ? akAlerts.map(a => `<div class="list-card" style="padding:9px;margin-bottom:6px;cursor:pointer;" onclick="navigateTo('transport');setAkTab('maint')"><b>${esc(a.title || a.text || a)}</b></div>`).join("") : `<div class="empty-state">${T("எல்லா ஸ்டேட்டஸும் சரி ✅", "All clear! No urgent alerts ✅")}</div>`}
+        `, true)}
+        ${endWrap}`;
+        return;
+    }
+
+    if (sec === "display") {
+        const isDark = document.body.classList.contains("dark");
+        const t = typeof window.nsrGetTheme === "function" ? window.nsrGetTheme() : { fontScale: 100, color: "original", font: "noto" };
+        const ds = st.akDisplaySize || "standard";
+        const fw = Number(st.akFontWidth || 0);
+        const fontKeys = Object.keys(window.AK_FONT_MAP || { noto: "Noto Sans Tamil", poppins: "Poppins", mukta: "Mukta Malar", catamaran: "Catamaran" });
+        const colors = [["original","Original Blue"],["lavender","Lavender"],["mango","Mango"],["forest","Forest"]];
+        el.innerHTML = `${backBar}
+        ${acc("dp_mode", T("🌗 Mode & மொழி (Theme / Language)", "🌗 Light/Dark & Language"), `
+          <div style="display:flex;gap:8px;margin-bottom:10px;">
+            <button type="button" class="btn ${!isDark?"btn-primary":"btn-soft"} btn-sm" style="flex:1;" onclick="if(document.body.classList.contains('dark'))toggleTheme();renderSettingsPage()">☀️ Light</button>
+            <button type="button" class="btn ${isDark?"btn-primary":"btn-soft"} btn-sm" style="flex:1;" onclick="if(!document.body.classList.contains('dark'))toggleTheme();renderSettingsPage()">🌙 Dark</button>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button type="button" class="btn ${!en?"btn-primary":"btn-soft"} btn-sm" style="flex:1;" onclick="setLang('ta')">🇮🇳 தமிழ்</button>
+            <button type="button" class="btn ${en?"btn-primary":"btn-soft"} btn-sm" style="flex:1;" onclick="setLang('en')">🌐 English</button>
+          </div>
+        `, true)}
+        ${acc("dp_size", T("📐 Display Size, Font Size & Font Width", "📐 Display Size, Font Size & Spacing"), `
+          <div class="form-group">
+            <label class="form-label">${T("டிஸ்ப்ளே அளவு (Display Size)", "Display Size")}</label>
+            <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;">
+              ${[["small","Small"],["standard","Standard"],["large","Large"],["largest","Largest"]].map(([k,lbl]) => `<button type="button" class="btn ${ds===k?"btn-primary":"btn-soft"} btn-sm" onclick="akSaveSettingsField({akDisplaySize:'${k}'},'📐 Display: ${lbl}');renderSettingsPage()">${lbl}</button>`).join("")}
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">${T("எழுத்து அளவு (Font Size)", "Font Size")} (${t.fontScale || 100}%)</label>
+            <input type="range" min="85" max="125" step="5" value="${t.fontScale || 100}" style="width:100%;" oninput="if(typeof nsrSetTheme==='function')nsrSetTheme('fontScale',Number(this.value));akApplyDisplayAndLockPrefs();this.previousElementSibling.textContent='${T("எழுத்து அளவு (Font Size)", "Font Size")} ('+this.value+'%)';">
+          </div>
+          <div class="form-group">
+            <label class="form-label">${T("எழுத்து இடைவெளி (Font Width/Space)", "Font Width / Spacing")} (${fw})</label>
+            <input type="range" min="-1" max="4" step="1" value="${fw}" style="width:100%;" oninput="akSaveSettingsField({akFontWidth:Number(this.value)});this.previousElementSibling.textContent='${T("எழுத்து இடைவெளி (Font Width/Space)", "Font Width / Spacing")} ('+this.value+')';">
+          </div>
+        `)}
+        ${acc("dp_font", T("🔤 Font Style (தனித்தேர்வு)", "🔤 Font Style Picker"), `
+          <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px;">
+            ${fontKeys.slice(0,10).map(fk => `<button type="button" class="btn ${t.font===fk?"btn-primary":"btn-soft"} btn-sm" onclick="if(typeof nsrSetTheme==='function')nsrSetTheme('font','${fk}');renderSettingsPage()">${fk.toUpperCase()}</button>`).join("")}
+          </div>
+        `)}
+        ${acc("dp_color", T("🎨 Color Theme (நிறம்)", "🎨 Color Theme Picker"), `
+          <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px;">
+            ${colors.map(([ck,cl]) => `<button type="button" class="btn ${t.color===ck?"btn-primary":"btn-soft"} btn-sm" onclick="if(typeof nsrSetTheme==='function')nsrSetTheme('color','${ck}');renderSettingsPage()">${cl}</button>`).join("")}
+          </div>
+        `)}
+        ${endWrap}`;
+        return;
+    }
+
+    if (sec === "lock") {
+        const fx = st.akDynamicFx || "smooth";
+        const lockTxt = st.akLockText || "அய்யனார் அம்பலம் · முத்தனேந்தல்\nBUILT FOR HARD ROADS. DRIVEN WITH PRIDE.";
+        el.innerHTML = `${backBar}
+        ${acc("lk_photo", T("🔒 Lock Screen போட்டோ & டெக்ஸ்ட்", "🔒 Lock Screen Photo & Text"), `
+          <div style="display:flex;gap:8px;margin-bottom:10px;">
+            <label class="btn btn-primary btn-sm" style="flex:1;cursor:pointer;text-align:center;">📷 ${T("போட்டோ Upload", "Upload Photo")}<input type="file" accept="image/*" style="display:none;" onchange="akUploadLockPhoto(this)"></label>
+            ${st.akLockPhoto ? `<button type="button" class="btn btn-red-soft btn-sm" onclick="akSaveSettingsField({akLockPhoto:''},'🗑️ Removed');renderSettingsPage()">${T("நீக்கு", "Remove")}</button>` : ""}
+          </div>
+          <div class="form-group"><label class="form-label">${T("Lock Screen டெக்ஸ்ட்", "Lock Screen Text")}</label><textarea id="set-lock-txt" class="form-input" rows="2">${esc(lockTxt)}</textarea></div>
+          <button type="button" class="btn btn-primary btn-full btn-sm" onclick="akSaveSettingsField({akLockText:$('set-lock-txt').value},'✅ Lock Text saved!')">💾 ${T("சேமி", "Save")}</button>
+        `, true)}
+        ${acc("lk_fx", T("✨ Animation & Dynamic Effects", "✨ Animation & Dynamic Effects"), `
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;">
+            ${[["none","None"],["smooth","Smooth"],["glow","Glow"],["tilt3d","3D Tilt"]].map(([k,lbl]) => `<button type="button" class="btn ${fx===k?"btn-primary":"btn-soft"} btn-sm" onclick="akSaveSettingsField({akDynamicFx:'${k}'},'✨ Effect: ${lbl}');renderSettingsPage()">${lbl}</button>`).join("")}
+          </div>
+        `)}
+        ${acc("lk_icons", T("🎯 App Icons Editor (தனித்தேர்வு)", "🎯 App Icons Editor"), `
+          <div class="muted" style="margin-bottom:8px;">${T("ஆப் ஐகான் பேக் தேர்வு:", "Select App Icon Style:")}</div>
+          <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-bottom:8px;">
+            ${[["svg-clean","Clean Vector"],["svg-duotone","Duotone"],["emoji","Classic Emoji"],["3d-badge","3D Glossy"],["neon","Neon Glow"]].map(([ik,il]) => `<button type="button" class="btn ${(st.iconPack|| (typeof nsrGetTheme==='function' && nsrGetTheme().iconPack))===ik?"btn-primary":"btn-soft"} btn-sm" onclick="if(typeof nsrSetTheme==='function')nsrSetTheme('iconPack','${ik}');showToast('✅ Icons: ${il}');renderSettingsPage()">${il}</button>`).join("")}
+          </div>
+          <button type="button" class="btn btn-primary btn-sm btn-full" onclick="window._akSetSection='menus';renderSettingsPage()">🗂️ ${T("மெனு ஐகான் & போட்டோ மாற்று", "Edit Menu Icons & Photos")}</button>
+        `)}
+        ${acc("lk_home", T("🏠 ஹோம் ஸ்டார்ட் பக்கம்", "🏠 Default Home Tab"), `
+          <select class="form-select" onchange="akSaveSettingsField({akStartTab:this.value},'✅ Saved')">
+            <option value="menu" ${(st.akStartTab||"menu")==="menu"?"selected":""}>🏠 ${T("முக்கிய மெனு", "Main Menu Hub")}</option>
+            <option value="trips" ${st.akStartTab==="trips"?"selected":""}>🚚 ${T("டிரிப் பட்டியல்", "Trips List")}</option>
+            <option value="diesel" ${st.akStartTab==="diesel"?"selected":""}>⛽ ${T("டீசல் கணக்கு", "Diesel Log")}</option>
+            <option value="maint" ${st.akStartTab==="maint"?"selected":""}>🛠️ ${T("மெயின்டனன்ஸ்", "Maintenance")}</option>
+          </select>
+        `)}
+        ${endWrap}`;
+        return;
+    }
+
+    if (sec === "menus") {
+        const menus = [
+            ["trips",T("🚚 டிரிப் பட்டியல்","🚚 Trips List")],["diesel",T("⛽ டீசல் கணக்கு","⛽ Diesel Log")],["km",T("🛣️ Odometer / KM","🛣️ Odometer / KM")],
+            ["maint",T("🛠️ மெயின்டனன்ஸ்","🛠️ Maintenance")],["akbills",T("🧾 AK பில்கள்","🧾 AK Bills")],["customers",T("👥 கஸ்டமர்கள்","👥 Customers")],
+            ["reports",T("📊 ரிப்போர்ட்","📊 Reports")],["akcal",T("📅 காலண்டர்","📅 Calendar")],["akdocs",T("📄 ஆவணங்கள்","📄 Documents")]
+        ];
+        const cm = st.customMenus || {};
+        el.innerHTML = `${backBar}
+        ${acc("mn_layout", T("📐 மெனு அளவு & வரிசை", "📐 Menu Size & Order"), `
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-soft btn-sm" style="flex:1;" onclick="cycleNsrViewMode();renderSettingsPage()">${typeof nsrViewBtnLabel==="function"?nsrViewBtnLabel():"Auto"}</button>
+            <button type="button" class="btn btn-soft btn-sm" style="flex:1;" onclick="if(typeof openAdm1LayoutModal==='function')openAdm1LayoutModal()">🔀 ${T("வரிசை மாற்று", "Reorder")}</button>
+            <button type="button" class="btn btn-primary btn-sm" style="flex:1;" onclick="if(typeof openMenuCardEdit==='function')openMenuCardEdit('custom_'+Date.now())">➕ ${T("புதிய மெனு", "Add Menu")}</button>
+          </div>
+        `, true)}
+        ${acc("mn_items", T("✏️ மெனு பெயர் & போட்டோ/ஐகான் மாற்று", "✏️ Edit Menu Name & Photo/Icon"), `
+          ${menus.map(([k,lbl]) => {
+            const cur = cm[k] || {};
+            return `<div class="list-card" style="padding:9px 11px;margin-bottom:6px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;" onclick="if(typeof openMenuCardEdit==='function')openMenuCardEdit('${k}')">
+              <b>${esc(cur.icon || "")} ${esc(cur.title || lbl)}</b>
+              <span class="badge badge-blue">✏️ Edit</span>
+            </div>`;
+          }).join("")}
+        `, true)}
+        ${endWrap}`;
+        return;
+    }
+
+    if (sec === "security") {
+        const cfgUrl = typeof getCloudCfg === "function" ? getCloudCfg().url : "";
+        el.innerHTML = `${backBar}
+        ${acc("sec_pwd", T("🔑 Password & Admin Username", "🔑 Password & Admin Username"), `
+          <div class="form-group"><label class="form-label">${T("தற்போதைய Password", "Current Password")}</label><input type="password" id="set-sec-curp" class="form-input"></div>
+          <div class="form-grid-2">
+            <div class="form-group"><label class="form-label">Username</label><input id="set-sec-user" class="form-input" value="${esc(uname)}"></div>
+            <div class="form-group"><label class="form-label">${T("புதிய Password", "New Password")}</label><input type="password" id="set-sec-newp" class="form-input"></div>
+          </div>
+          <button type="button" class="btn btn-primary btn-full btn-sm" onclick="akSaveSecPasswordInline()">💾 ${T("Password சேமி", "Save Password")}</button>
+        `, true)}
+        ${acc("sec_rec", T("🛡️ பாஸ்வேர்ட் மீட்டமைப்பு (Security / Recovery)", "🛡️ Password Recovery & Email"), `
+          <div class="form-group"><label class="form-label">Recovery Gmail</label><input id="set-sec-recmail" class="form-input" value="${esc(st.recoveryEmail || "")}" placeholder="yourname@gmail.com"></div>
+          <button type="button" class="btn btn-soft btn-full btn-sm" onclick="akSaveSettingsField({recoveryEmail:$('set-sec-recmail').value.trim()},'✅ Recovery Email saved!')">💾 ${T("சேமி", "Save")}</button>
+        `)}
+        ${acc("sec_sync", T("☁️ Google Sheet Cloud Sync", "☁️ Google Sheet Cloud Sync"), `
+          <div class="muted" style="font-size:11.5px;margin-bottom:6px;">${T("கடைசி Sync", "Last Sync")}: ${esc(syncTime)}</div>
+          <div class="form-group"><label class="form-label">Apps Script URL</label><input id="set-sec-url" class="form-input" value="${esc(cfgUrl || "")}"></div>
+          <div style="display:flex;gap:8px;">
+            <button type="button" class="btn btn-green btn-sm" style="flex:1;" onclick="syncAllToCloud()">🔄 ${T("இப்போது Sync", "Sync Now")}</button>
+            <button type="button" class="btn btn-primary btn-sm" style="flex:1;" onclick="akSaveSettingsField({customGasUrl:$('set-sec-url').value.trim()}, '✅ Cloud Sync URL சேமிக்கப்பட்டது!')">💾 Save URL</button>
+          </div>
+        `)}
+        ${acc("sec_trash", T(`♻️ குப்பைத் தொட்டி (${trashCnt})`, `♻️ AK Trash (${trashCnt})`), `
+          <button type="button" class="btn btn-soft btn-full btn-sm" onclick="navigateTo('transport');setAkTab('aktrash')">🚚 ${T("AK குப்பைத் தொட்டி திற", "Open AK Trash")} (${trashCnt})</button>
+        `)}
+        ${endWrap}`;
+        return;
+    }
+
+    if (sec === "storage") {
+        const sb = window.akCalcStorageBreakdown(db);
+        el.innerHTML = `${backBar}
+        ${acc("st_usage", T("💾 ஸ்டோரேஜ் விவரம்", "💾 Storage Usage Breakdown"), `
+          <div style="display:flex;justify-content:space-between;margin-bottom:6px;font-weight:800;"><span>${T("மொத்த பயன்பாடு", "Total Used")}</span><span class="badge ${sb.pct>80?"badge-red":"badge-green"}">${sb.usedKb} KB / ${sb.maxKb} KB (${sb.pct}%)</span></div>
+          <div class="akm-pbar" style="height:9px;margin-bottom:10px;"><div style="width:${sb.pct}%;background:${sb.pct>80?"#dc2626":"#2563eb"};"></div></div>
+          ${sb.rows.map(r => `<div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px dashed var(--border-light);font-size:12.5px;">
+            <span>${r.icon} <b>${en ? r.en : r.ta}</b></span><span class="muted">${r.kb} KB</span>
+          </div>`).join("")}
+        `, true)}
+        ${acc("st_bak", T("📥 பேக்கப் & Cache சுத்தம்", "📥 Backup, Restore & Cache Clean"), `
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary btn-sm" style="flex:1;" onclick="exportBackupJSON()">📥 JSON Backup</button>
+            <button type="button" class="btn btn-red-soft btn-sm" style="flex:1;" onclick="try{localStorage.removeItem('NSR_BACKUPS_V1');}catch(e){}showToast('🧹 Cache cleaned!');renderSettingsPage()">🧹 Cache Clean</button>
+          </div>
+        `)}
+        ${endWrap}`;
+        return;
+    }
+
+    if (sec === "update") {
+        const curCss = (function(){ try { return localStorage.getItem("nsr_dev_css") || ""; } catch(e){ return ""; } })();
+        el.innerHTML = `${backBar}
+        ${acc("up_css", T("🎨 Custom CSS அப்டேட்", "🎨 Custom CSS Update"), `
+          <textarea id="ak-sys-css" class="form-input" rows="4" placeholder="/* CSS code here */">${esc(curCss)}</textarea>
+          <div style="display:flex;gap:8px;margin-top:6px;">
+            <button type="button" class="btn btn-primary btn-sm" style="flex:1;" onclick="akApplyCssPatch()">✅ Apply CSS</button>
+            <button type="button" class="btn btn-red-soft btn-sm" onclick="$('ak-sys-css').value='';akApplyCssPatch()">Reset</button>
+          </div>
+        `, true)}
+        ${acc("up_json", T("📦 JSON அப்டேட் / பேட்ச்", "📦 JSON Update / Patch"), `
+          <textarea id="ak-sys-json" class="form-input" rows="4" placeholder='{"settings": {...}}'></textarea>
+          <button type="button" class="btn btn-primary btn-full btn-sm" style="margin-top:6px;" onclick="akApplyJsonPatch()">⚡ Apply JSON Update</button>
+        `)}
+        ${endWrap}`;
+        return;
+    }
+
+    if (sec === "about") {
+        const sb = window.akCalcStorageBreakdown(db);
+        const appIco = st.customLogo || st.akAdminPhoto || "icon-192.png";
+        const cfgUrl = typeof getCloudCfg === "function" ? getCloudCfg().url : "";
+        const cloudOk = cfgUrl && !cfgUrl.includes("000000");
+        el.innerHTML = `${backBar}
+        <div class="card">
+          <div style="display:flex;gap:14px;align-items:center;margin-bottom:12px;">
+            <img src="${esc(appIco)}" alt="AK" style="width:60px;height:60px;border-radius:16px;object-fit:cover;border:2px solid var(--border-light);flex-shrink:0;" onerror="this.style.display='none'">
+            <div>
+              <div style="font-size:17px;font-weight:900;">AK TRANSPORT</div>
+              <div class="muted" style="font-size:12px;">${esc(vDocs.vehicleNo || "TN63BH0639")} • Version 9.2 (Dec 2026)</div>
+            </div>
+          </div>
+        </div>
+        ${acc("ab_proc", T("⚙️ Process & Cloud Storage", "⚙️ Process Engine & Cloud Storage"), `
+          <div style="font-size:12.5px;line-height:1.85;">
+            <div><b>⚙️ Process:</b> Offline-First PWA • HTML5 + LocalStorage + Google Apps Script</div>
+            <div><b>☁️ Storage:</b> ${sb.usedKb} KB / ${sb.maxKb} KB (${sb.pct}%) • ${(db.akTrips||[]).length} Trips • ${(db.akDieselLogs||[]).length} Diesel • ${(db.akMaintLogs||[]).length} Maint</div>
+          </div>
+        `, true)}
+        ${acc("ab_links", T("🔗 Linked Services", "🔗 Linked Services"), `
+          <div style="font-size:12.5px;line-height:1.9;">
+            <div>☁️ <b>Google Sheet Cloud:</b> ${cloudOk ? `<span class="badge badge-green">✅ Connected</span>` : `<span class="badge badge-amber">Offline</span>`}</div>
+            <div>📍 <b>Google Maps Link:</b> ${st.mapsUrl ? `<span class="badge badge-green">✅ Active</span>` : `<span class="badge badge-amber">Not Set</span>`}</div>
+            <div>💳 <b>UPI QR Payment:</b> ${(st.akUpiId || st.upiId) ? `<span class="badge badge-green">✅ ${esc(st.akUpiId || st.upiId)}</span>` : `<span class="badge badge-amber">Not Set</span>`}</div>
+            <div>📲 <b>WhatsApp Share:</b> <span class="badge badge-green">✅ Ready</span></div>
+            <div>⚡ <b>NSR Link:</b> <span class="badge badge-green">✅ Connected</span></div>
+          </div>
+        `, true)}
+        ${endWrap}`;
+        return;
+    }
+};
 window.openNsrReminderPopup = function (kind) {
     const db = loadDB(), t = today(), w7 = addDays(t, 7);
     let title = "", html = "";
@@ -6131,7 +6667,7 @@ window.openAkTodayPopup = function (kind) {
     if (kind === "diesel") {
         title = "⛽ இன்றைய டீசல் விவரம்";
         const logs = (db.akDieselLogs || []).filter(d => d.date === t);
-        const trD = trips.filter(x => normalizeDate(x.date) === t && (x.dieselCost || 0) > 0);
+        const trD = trips.filter(x => normalizeDate(x.date) === t && akLooseTripDiesel(db, x) > 0);
         html = logs.map(d => `<div class="list-card" style="padding:9px;margin-bottom:6px;"><b>⛽ ${esc(d.bunk || "பங்க்")}</b> — ₹${d.cost} (${d.litres || 0}L)</div>`).join("")
              + trD.map(x => `<div class="list-card" style="padding:9px;margin-bottom:6px;"><b>🚚 ${esc(x.customerName)}</b> — டிரிப் டீசல்: ₹${x.dieselCost}</div>`).join("")
              + `<button type="button" class="btn btn-primary btn-full btn-sm" style="margin-top:6px;" onclick="closeModal('day-details-modal');setAkTab('diesel');">+ டீசல் பதிவு சேர்</button>`;
@@ -6384,13 +6920,28 @@ window.wrapListPageWithFab = function (el, sheetTitle) {
 };
 (function initPullToRefresh() {
     let pStartY = 0, pTriggered = false;
+    function isAtTop(target) {
+        if ((window.scrollY || document.documentElement.scrollTop || 0) > 2) return false;
+        const av = document.getElementById("app-view"), sh = document.getElementById("app-shell");
+        if (av && av.scrollTop > 2) return false;
+        if (sh && sh.scrollTop > 2) return false;
+        let el = target && target.nodeType === 1 ? target : (target && target.parentElement);
+        while (el && el !== document.body) {
+            if (el.scrollHeight > el.clientHeight + 4 && el.scrollTop > 2) return false;
+            el = el.parentElement;
+        }
+        return true;
+    }
     document.addEventListener("touchstart", e => {
-        if (window.scrollY <= 2 && e.touches && e.touches.length === 1) { pStartY = e.touches[0].clientY; pTriggered = false; }
-        else pStartY = 0;
+        const t = e.target;
+        if (t && t.closest && t.closest("input,textarea,select,.modal-backdrop.open,.ak-modal-ov.open")) { pStartY = 0; return; }
+        if (e.touches && e.touches.length === 1 && isAtTop(t) && e.touches[0].clientY < 260) {
+            pStartY = e.touches[0].clientY; pTriggered = false;
+        } else { pStartY = 0; }
     }, { passive: true });
     document.addEventListener("touchmove", e => {
         if (!pStartY || pTriggered || !e.touches || e.touches.length !== 1) return;
-        if (e.touches[0].clientY - pStartY > 95 && window.scrollY <= 2) {
+        if (e.touches[0].clientY - pStartY > 110 && isAtTop(e.target)) {
             pTriggered = true; hapticTap(18);
             if (typeof syncAllToCloud === "function") { showToast("🔄 Cloud Sync செய்யப்படுகிறது..."); syncAllToCloud(); }
         }
@@ -6430,36 +6981,7 @@ function renderOrderedMenu(cards, orderArr, moveFnName, editMode) {
         </div>`).join("")}</div>`;
 }
 
-(function () {
-    let lpTimer = null, lpX = 0, lpY = 0, lpFired = false;
-    const cancelLp = () => { if (lpTimer) { clearTimeout(lpTimer); lpTimer = null; } };
-    document.addEventListener("pointerdown", function (e) {
-        if (typeof isAdmin !== "function" || !isAdmin()) return;
-        const card = e.target && e.target.closest ? e.target.closest("#app-view .adm1-clay-card, #app-view .menu-card") : null;
-        if (!card) return;
-        const oc = card.getAttribute("onclick") || "";
-        const m = oc.match(/navigateTo\(['"]([^'"]+)['"]\)/) || oc.match(/setAkTab\(['"]([^'"]+)['"]\)/) || oc.match(/setInvTab\(['"]([^'"]+)['"]\)/);
-        const key = card.getAttribute("data-route") || (m ? m[1] : "");
-        if (!key) return;
-        lpFired = false;
-        lpX = e.clientX || 0; lpY = e.clientY || 0;
-        cancelLp();
-        lpTimer = setTimeout(() => {
-            lpFired = true;
-            if (typeof openMenuCardEdit === "function") openMenuCardEdit(key);
-        }, 750);
-    }, { passive: true });
-    document.addEventListener("pointermove", function (e) {
-        if (!lpTimer) return;
-        if (Math.abs((e.clientX || 0) - lpX) > 10 || Math.abs((e.clientY || 0) - lpY) > 10) cancelLp();
-    }, { passive: true });
-    document.addEventListener("pointerup", cancelLp, { passive: true });
-    document.addEventListener("pointercancel", cancelLp, { passive: true });
-    window.addEventListener("scroll", cancelLp, { passive: true, capture: true });
-    document.addEventListener("click", function (e) {
-        if (lpFired) { lpFired = false; e.preventDefault(); e.stopPropagation(); }
-    }, true);
-})();
+/* menu-card long-press moved to Settings -> Menus */
 
 window.openMenuCardEdit = function(key) {
     const db = loadDB(), cm = (db.settings.customMenus || {})[key] || {};
@@ -6608,8 +7130,17 @@ try { if (localStorage.getItem("nsr_adm1_size") === "s") document.body.classList
 window._adm1SbOpen = (function () {
     try { return localStorage.getItem("nsr_adm1_sb_open") === "1"; } catch (e) { return false; }
 })();
-window._nsrViewMode = (function () { try { return localStorage.getItem("nsr_view_mode") || "auto"; } catch (e) { return "auto"; } })();
+function getSavedNsrViewMode() {
+    try {
+        const db = typeof loadDB === "function" ? loadDB() : null;
+        if (db && db.settings && db.settings.nsrViewMode) return db.settings.nsrViewMode;
+    } catch (e) {}
+    try { return localStorage.getItem("nsr_view_mode") || "auto"; } catch (e) { return "auto"; }
+}
+window._nsrViewMode = getSavedNsrViewMode();
 function applyNsrViewMode() {
+    const saved = getSavedNsrViewMode();
+    if (saved && saved !== "auto") window._nsrViewMode = saved;
     let m = window._nsrViewMode || "auto";
     if (m === "auto") {
         const cnt = document.querySelectorAll("#app-view .adm1-clay-card, #app-view .menu-card, #app-view .mem-tile-4").length;
@@ -6618,14 +7149,20 @@ function applyNsrViewMode() {
     document.body.dataset.nsrView = m;
 }
 window.nsrViewBtnLabel = function () {
-    const m = window._nsrViewMode || "auto";
+    const m = window._nsrViewMode || getSavedNsrViewMode() || "auto";
     return m === "sm" ? "▦ சின்னது" : (m === "list" ? "☰ பட்டியல்" : (m === "lg" ? "⊞ பெரியது" : "📐 Auto"));
 };
 window.cycleNsrViewMode = function () {
     const order = ["auto", "lg", "sm", "list"];
-    const cur = window._nsrViewMode || "auto";
+    const cur = window._nsrViewMode || getSavedNsrViewMode() || "auto";
     window._nsrViewMode = order[(order.indexOf(cur) + 1) % order.length];
     safeStorageSet("nsr_view_mode", window._nsrViewMode);
+    try {
+        const db = loadDB();
+        db.settings = db.settings || {};
+        db.settings.nsrViewMode = window._nsrViewMode;
+        saveDB(db);
+    } catch (e) {}
     applyNsrViewMode();
     refresh();
 };
@@ -6966,6 +7503,7 @@ window.nsrUnifiedRemindersHeroHTML = function (db, S, tdStr) {
 };
 
 function renderDashboard(el) {
+    if (typeof applyNsrViewMode === "function") applyNsrViewMode();
     if (typeof renderTrips === "function") { akSubTab = "menu"; return renderTrips(el); }
     try { document.body.classList.toggle("adm1-modern-dash", typeof isAdmin1 === "function" && isAdmin1()); } catch (e) {}
     const db = loadDB(), S = summaryData(db);
@@ -9981,9 +10519,10 @@ window.openUniEdit = function (type, id) {
         $("ue-title").textContent = "✏️ டிரிப் டீசல் விவரம் திருத்து";
         html = `<div class="muted" style="margin-bottom:8px;">🚚 <b>${esc(tr.customerName)}</b> (${fmtD(tr.date)})</div>
                 <div class="form-grid-2">
-                    <div class="form-group"><label class="form-label">📍 இடம் / பங்க் பெயர்</label><input id="ue-f3" class="form-input" oninput="showPlaceSuggest(this)" onblur="hidePlaceSuggest(this)" value="${esc(tr.dieselBunk || "")}" placeholder="மானாமதுரை பங்க்"></div>
-                    <div class="form-group"><label class="form-label">Odometer KM</label><input type="number" id="ue-f2" class="form-input" value="${tr.dieselOdo || 0}"></div>
+                    <div class="form-group"><label class="form-label">வகை</label><select id="ue-f6" class="form-select"><option value="bunk" ${tr.dieselSource!=="can"?"selected":""}>⛽ பங்க்</option><option value="can" ${tr.dieselSource==="can"?"selected":""}>🛢️ கேன்</option></select></div>
+                    <div class="form-group"><label class="form-label">Odometer KM</label><input type="number" id="ue-f2" class="form-input" value="${tr.dieselOdo || tr.endKm || tr.startKm || 0}"></div>
                 </div>
+                <div class="form-group"><label class="form-label">📍 இடம் / பங்க் பெயர்</label><div class="inp-pick-wrap"><input id="ue-f3" class="form-input" oninput="showPlaceSuggest(this)" onblur="hidePlaceSuggest(this)" value="${esc(tr.dieselBunk || "")}" placeholder="மானாமதுரை பங்க் / NSR"><button type="button" class="inp-pick-btn" onclick="openSavedPicker('ue-f3','bunk')">▾</button></div><div style="margin-top:4px;"><button type="button" class="chip" style="padding:3px 9px;font-size:11px;background:#eff6ff;border-color:#bfdbfe;color:#1d4ed8;" onclick="$('ue-f3').value='NSR';if($('ue-f5')&&!$('ue-f5').value)$('ue-f5').value='0';">⚡ NSR</button></div></div>
                 <div class="form-grid-2">
                     <div class="form-group"><label class="form-label">லிட்டர்</label><input type="number" id="ue-f4" class="form-input" step="0.01" value="${tr.dieselLitres || 0}"></div>
                     <div class="form-group"><label class="form-label">தொகை (₹)</label><input type="number" id="ue-f5" class="form-input" value="${tr.dieselCost || 0}"></div>
@@ -10109,10 +10648,26 @@ window.saveUniEdit = function () {
         d.date = normalizeDate($("ue-f1").value || d.date); d.odometer = Number($("ue-f2").value) || 0;
         d.bunk = $("ue-f3").value.trim(); d.litres = Number($("ue-f4").value) || 0; d.cost = Number($("ue-f5").value) || 0;
         if ($("ue-f6")) d.source = $("ue-f6").value;
+        const lt = (db.akTrips || []).find(t => String(t.id) === String(d.linkedTripId || ""));
+        if (lt) { lt.dieselCost = akLogsOfTrip(db, lt).reduce((a, x) => a + Number(x.cost || 0), 0); akSetLink(d, lt); try { localStorage.setItem('ak_trips', JSON.stringify(db.akTrips)); } catch (e) {} }
     } else if (type === "trip_diesel") {
         const tr = (db.akTrips || []).find(x => String(x.id) === String(id)); if (!tr) return;
-        tr.dieselBunk = $("ue-f3").value.trim(); tr.dieselOdo = Number($("ue-f2").value) || 0;
-        tr.dieselLitres = Number($("ue-f4").value) || 0; tr.dieselCost = Number($("ue-f5").value) || 0;
+        const src = $("ue-f6") ? $("ue-f6").value : "bunk";
+        const bunk = $("ue-f3").value.trim() || (src === "can" ? "கேன் டீசல்" : "பங்க்");
+        const odo = Number($("ue-f2").value) || 0;
+        const lit = Number($("ue-f4").value) || 0;
+        const cost = Number($("ue-f5").value) || 0;
+        tr.dieselSource = src; tr.dieselBunk = bunk; tr.dieselOdo = odo; tr.dieselLitres = lit; tr.dieselCost = cost;
+        db.akDieselLogs = db.akDieselLogs || [];
+        let dl = tr.linkedDieselId ? db.akDieselLogs.find(x => String(x.id) === String(tr.linkedDieselId)) : db.akDieselLogs.find(x => String(x.linkedTripId || "") === String(tr.id));
+        if (!dl) {
+            dl = { id: uid("dl"), source: src, date: normalizeDate(tr.date || today()), time: "", odometer: odo, prevOdometer: 0, kmRun: 0, bunk, litres: lit, ratePerLitre: (lit > 0 && cost > 0) ? +(cost / lit).toFixed(2) : 0, cost, linkedTripId: tr.id, linkedCustomerName: (tr.customerName || "") + (tr.date ? " (" + fmtD(tr.date) + ")" : ""), createdBy: creatorLabel() };
+            db.akDieselLogs.unshift(dl);
+        } else {
+            dl.source = src; dl.bunk = bunk; if (odo) dl.odometer = odo; dl.litres = lit; dl.cost = cost;
+            dl.linkedTripId = tr.id; dl.linkedCustomerName = (tr.customerName || "") + (tr.date ? " (" + fmtD(tr.date) + ")" : "");
+        }
+        tr.linkedDieselId = dl.id;
         try { localStorage.setItem('ak_trips', JSON.stringify(db.akTrips)); } catch (e) {}
     } else if (type === "assignment") {
         const a = (db.assignments || []).find(x => x.id === id); if (!a) return;
@@ -14250,6 +14805,7 @@ window.syncAkOwnTripFromNsr = function (db, { date, title, place, travelCost, no
             rate: Number(db.settings.lastDieselRate || 0), litres: 0, odo: "",
             createdBy: creatorLabel()
         });
+        akSetLink(db.akDieselLogs[0], db.akTrips[0]);
     }
 };
 window.onRepairInvPick = function (id) {
@@ -14436,7 +14992,7 @@ window.openSummaryBreakupPDF = function (kind) {
             mBills.forEach(b => (b.items || []).filter(it => it.isOutside && (it.outsideCost || 0) > 0).forEach(it => addE(b.givenDate, "வெளிப் பொருள்", `${it.name} (${b.billNo})`, it.outsideCost)));
         }
         if (incAk) {
-            mTrips.filter(t => (t.dieselCost || 0) > 0).forEach(t => addE(t.date, "டீசல்", `${t.customerName || "Trip"}`, t.dieselCost));
+            mTrips.filter(t => akLooseTripDiesel(db, t) > 0).forEach(t => addE(t.date, "டீசல்", `${t.customerName || "Trip"}`, t.dieselCost));
             mTrips.filter(t => isOutsideRentalTrip(t) && (t.outsideVehicleCost || 0) > 0).forEach(t => addE(t.date, "ஹையர் வண்டி", `${t.customerName || "-"}`, t.outsideVehicleCost));
             (db.akDieselLogs || []).filter(d => matchP(d.date)).forEach(d => addE(d.date, "டீசல்", d.bunk || "பங்க்", d.cost));
             (db.akDailyKm || []).filter(k => matchP(k.date)).forEach(k => addE(k.date, "டீசல்", "Daily KM", k.dieselCost));
@@ -15033,7 +15589,7 @@ window.viewExchangeSlip = function (id) {
 /* ==========================================================================
    MODULE 9: AK TRANSPORT MINI-APP (ADMIN 1 ONLY)
    ========================================================================== */
-function getVehicleDocs() {
+window.getVehicleDocs = function getVehicleDocs() {
     const db = loadDB();
     if (db.akVehicleDocs && db.akVehicleDocs.vehicleNo) return db.akVehicleDocs;
     try {
@@ -15042,6 +15598,22 @@ function getVehicleDocs() {
     } catch (e) {}
     return { vehicleNo: "TN63BH0639", fcExpiry: "2026-12-31", insuranceExpiry: "2026-11-30", pollutionExpiry: "2026-10-15" };
 }
+/* ===== டிரிப் ↔ டீசல் இணைப்பு: ஒரு டீசல் = ஒரே பதிவு ===== */
+function akLogsOfTrip(db, t) {
+    if (!t) return [];
+    return (db.akDieselLogs || []).filter(d => String(d.linkedTripId || "") === String(t.id) || (!d.linkedTripId && t.linkedDieselId && String(d.id) === String(t.linkedDieselId)));
+}
+function akLooseTripDiesel(db, t) { return akLogsOfTrip(db, t).length ? 0 : Number(t.dieselCost || 0); }
+function akIsFreeLog(db, d) { return !d.linkedTripId || !(db.akTrips || []).some(t => String(t.id) === String(d.linkedTripId)); }
+function akSetLink(d, t) {
+    d.linkedTripId = t.id;
+    d.linkedCustomerName = (t.customerName || "") + (t.date ? " (" + fmtD(t.date) + ")" : "");
+    t.linkedDieselId = d.id;
+}
+function akUnsetLink(d) { delete d.linkedTripId; delete d.linkedCustomerName; }
+function akSameFill(d, date, cost) { return normalizeDate(d.date) === normalizeDate(date) && Math.abs(Number(d.cost || 0) - Number(cost || 0)) < 0.5; }
+Object.assign(window, { akLogsOfTrip, akLooseTripDiesel, akIsFreeLog, akSetLink, akUnsetLink, akSameFill });
+
 function getAkTrips() {
     const db = loadDB();
     if (Array.isArray(db.akTrips) && db.akTrips.length > 0) return db.akTrips;
@@ -15062,6 +15634,7 @@ function saveAkTrips(trips) {
     saveDB(db);
 }
 let currentEditingTripId = null, tripListFilter = "tab";
+window.akEditingTripId = () => currentEditingTripId;
 
 window.setAkTab = function(tab) {
     akSubTab = tab;
@@ -15304,14 +15877,14 @@ function getAkUrgentPills() {
     return pills;
 }
 function getAkAlerts() {
-    const db = loadDB(), t = today(), d15 = addDays(t, 15), alerts = [];
+    const db = loadDB(), np = (db.settings && db.settings.akNotifPrefs) || { maint: true, docs: true, bills: true }, t = today(), d15 = addDays(t, 15), alerts = [];
     const docs = getVehicleDocs();
-    [["FC", docs.fcExpiry], ["இன்சூரன்ஸ்", docs.insuranceExpiry], ["PUC (Pollution)", docs.pollutionExpiry]].forEach(([lbl, dt]) => {
+    if (np.docs !== false) [["FC", docs.fcExpiry], ["இன்சூரன்ஸ்", docs.insuranceExpiry], ["PUC (Pollution)", docs.pollutionExpiry]].forEach(([lbl, dt]) => {
         if (!dt) return;
         if (dt < t) alerts.push({ kind: "orange", text: `⚠️ ${lbl} காலாவதியாகிவிட்டது! (${fmtD(dt)})` });
         else if (dt <= d15) alerts.push({ kind: "amber", text: `📄 ${lbl} முடியப் போகிறது (${fmtD(dt)})` });
     });
-    const mr = db.akMaintReminders || {};
+    if (np.maint !== false) { const mr = db.akMaintReminders || {};
     const latestOdo = getAkLatestOdo(db);
     const alNextKm = num(mr.alignNextKm, 0), alBefore = num(mr.alignAlertBefore, 500);
     if (alNextKm > 0 && latestOdo > 0 && latestOdo >= alNextKm - alBefore) {
@@ -15327,7 +15900,8 @@ function getAkAlerts() {
             alerts.push({ kind: "amber", text: `🛡️ வண்டி பொருள் Warranty (${fmtD(p.validityDate)}): ${p.name}` });
         }
     });
-    getAkTrips().forEach(tr => {
+    }
+    if (np.bills !== false) getAkTrips().forEach(tr => {
         const nd = normalizeDate(tr.date);
         if (nd >= t && nd <= addDays(t, 3)) {
             alerts.push({ kind: "amber", text: `🚚 ${nd === t ? "இன்று" : fmtD(nd)} டிரிப்: ${tr.customerName} (${tripRouteText(tr)})` });
@@ -15540,6 +16114,7 @@ window.exportAkCustHistoryPDF = function (custKey, monthFilter = "") {
 const AK_TRASH_TYPES = ["trip", "hired_vehicle", "ak_diesel", "ak_daily_km", "ak_maint", "ak_purchase", "db_transport"];
 
 function renderTrips(el) {
+    if (typeof applyNsrViewMode === "function") setTimeout(applyNsrViewMode, 0);
     clearGlobalFab();
     if (!el) el = $('app-view');
     if (!canAccessAK()) { showToast("AK Transport அனுமதி இல்லை!"); return navigateTo("dashboard", false); }
@@ -15549,7 +16124,7 @@ function renderTrips(el) {
     let bodyHtml = "";
     if (akSubTab === "menu") {
         const todayIncome = sumArr(trips.filter(t => normalizeDate(t.date) === todayStr && t.payMethod !== "Own Use" && !isOutsideRentalTrip(t)), t => t.rentAmount || 0);
-        const todayDiesel = sumArr((db.akDieselLogs || []).filter(d => d.date === todayStr), d => d.cost || 0) + sumArr(trips.filter(t => normalizeDate(t.date) === todayStr), t => (t.dieselCost || 0) + (t.outsideVehicleCost || 0)) + sumArr((db.akDailyKm || []).filter(k => k.date === todayStr), k => k.dieselCost || 0);
+        const todayDiesel = sumArr((db.akDieselLogs || []).filter(d => d.date === todayStr), d => d.cost || 0) + sumArr(trips.filter(t => normalizeDate(t.date) === todayStr), t => akLooseTripDiesel(db, t) + (t.outsideVehicleCost || 0)) + sumArr((db.akDailyKm || []).filter(k => k.date === todayStr), k => k.dieselCost || 0);
         const todayDailyKm = sumArr((db.akDailyKm || []).filter(k => k.date === todayStr), k => k.totalKm || 0);
         const todayTripKm = sumArr(trips.filter(t => normalizeDate(t.date) === todayStr), t => (window.akActualVehicleKm ? window.akActualVehicleKm(t) : Number(t.vehicleKm || t.totalKm || 0)));
         const todayKm = todayDailyKm > 0 ? todayDailyKm : todayTripKm;
@@ -15559,12 +16134,12 @@ function renderTrips(el) {
         const pendingAmt = sumArr(trips.filter(t => (t.payMethod || "Cash") === "Pending" && !isOutsideRentalTrip(t)), t => Math.max(0, (t.rentAmount || 0) + (t.nsrRent || 0) + (t.tollCharge || 0) - (t.discount || 0)));
         const totalRent = sumArr(trips.filter(t => t.payMethod !== "Own Use" && !isOutsideRentalTrip(t)), t => Math.max(0, (t.rentAmount || 0) - (t.discount || 0)));
         const _cpsLinkedIds = new Set((db.akDieselLogs || []).map(d => String(d.linkedTripId || "")).filter(Boolean));
-    const totalExp = sumArr(trips, t => ((!t.linkedDieselId && !_cpsLinkedIds.has(String(t.id))) ? (t.dieselCost || 0) : 0) + (t.outsideVehicleCost || 0)) + sumArr(db.akDieselLogs || [], d => d.cost || 0) + sumArr(db.akDailyKm || [], k => k.dieselCost || 0) + sumArr(db.akMaintLogs || [], m => m.cost || 0) + sumArr(db.akPurchases || [], p => p.amount || 0);
+    const totalExp = sumArr(trips, t => akLooseTripDiesel(db, t) + (t.outsideVehicleCost || 0)) + sumArr(db.akDieselLogs || [], d => d.cost || 0) + sumArr(db.akDailyKm || [], k => k.dieselCost || 0) + sumArr(db.akMaintLogs || [], m => m.cost || 0) + sumArr(db.akPurchases || [], p => p.amount || 0);
         const akAlerts = getAkAlerts();
         const urgentPills = getAkUrgentPills();
 
         const todayTripCnt = trips.filter(t => normalizeDate(t.date) === todayStr).length;
-        const isEnLang = !!(db.settings && db.settings.lang === "en");
+        const isEnLang = (typeof prefs !== "undefined" && prefs.lang === "en") || document.documentElement.lang === "en" || !!(db.settings && db.settings.lang === "en");
         const docAlertsCnt = (function() {
             const d = getVehicleDocs(), d30 = addDays(todayStr, 30);
             return [d.fcExpiry, d.insuranceExpiry, d.pollutionExpiry].filter(x => x && x <= d30).length;
@@ -15711,7 +16286,7 @@ function renderTrips(el) {
                 <button type="button" class="chip" style="${kmTab === "cust" ? "background:var(--primary);color:#fff;border-color:var(--primary);" : ""}" onclick="window._akKmTab='cust';renderTrips($('app-view'))">🚚 டிரிப் KM (${tripKms.length})</button>
             </div>
             ${kmTab === "daily" ? `<div id="dailyKmList"></div>` : `
-                ${tripKms.length ? tripKms.map(t => `<div class="list-card" style="padding:10px 12px;margin-bottom:7px;cursor:pointer;" onclick="openAkTripDetailModal(${t.id})"><div class="list-top">
+                ${tripKms.length ? tripKms.map(t => `<div class="list-card" style="padding:10px 12px;margin-bottom:7px;cursor:pointer;" onclick="openTripDieselActionModal('${sid(t.id)}')"><div class="list-top">
                     <div style="min-width:0;"><b>${esc(t.customerName)}</b> <span class="badge badge-blue">${fmtD(t.date)}</span><div class="muted">📍 ${esc(tripRouteText(t))}</div></div>
                     <div style="text-align:right;white-space:nowrap;">${(() => { const vKm = akActualVehicleKm(t); return vKm > 0 ? `<b>${vKm} KM</b>${t.totalKm > 0 && t.totalKm < vKm ? `<div class="muted" style="font-size:11px;">பில்: ${t.totalKm} KM</div>` : ""}` : `<span class="badge badge-amber">⏳ KM இல்லை</span>`; })()}</div>
                 </div></div>`).join("") : '<div class="muted">டிரிப் KM பதிவுகள் இல்லை.</div>'}
@@ -15719,7 +16294,7 @@ function renderTrips(el) {
         </div>`;
     } else if (akSubTab === "diesel") {
         const _linkedTripIds = new Set((db.akDieselLogs || []).map(d => String(d.linkedTripId || '')).filter(Boolean));
-        const totDieselAmt = sumArr(db.akDieselLogs || [], d => d.cost || 0) + sumArr(trips.filter(t => !t.linkedDieselId && !_linkedTripIds.has(String(t.id))), t => t.dieselCost || 0) + sumArr(db.akDailyKm || [], k => k.dieselCost || 0);
+        const totDieselAmt = sumArr(db.akDieselLogs || [], d => d.cost || 0) + sumArr(trips, t => akLooseTripDiesel(db, t)) + sumArr(db.akDailyKm || [], k => k.dieselCost || 0);
         const totDieselLit = sumArr(db.akDieselLogs || [], d => d.litres || 0) + sumArr(db.akDailyKm || [], k => k.dieselLitres || 0);
         const totKmAll = sumArr(db.akDailyKm || [], k => k.totalKm || 0) || sumArr(trips, t => (window.akActualVehicleKm ? window.akActualVehicleKm(t) : Number(t.vehicleKm || t.totalKm || 0)));
         const costPerKm = (totKmAll > 0 && totDieselAmt > 0) ? (totDieselAmt / totKmAll).toFixed(1) : "-";
@@ -15745,6 +16320,7 @@ function renderTrips(el) {
                 <div class="form-group"><label class="form-label">🧪 லிட்டர் (Auto / Manual)</label><input type="number" id="dl-lit" class="form-input" step="0.01" oninput="calcDieselFields('lit')" placeholder="0"></div>
             </div>
             <button class="btn btn-primary btn-full btn-sm" onclick="saveDieselFill()">💾 டீசல் பதிவு சேமி</button>
+            <button type="button" class="btn btn-soft btn-full btn-sm" style="margin-top:6px;" onclick="akOpenDieselPairs()">🔗 பழைய இரட்டைப் பதிவுகளை சரிபார்</button>
         </div>
         <div class="card">
             <div class="card-title"><span>⛽ டீசல் பதிவுகள் வரலாறு</span><button class="btn btn-soft btn-sm" onclick="exportDieselPDF()">📄 PDF / Share</button></div>
@@ -15929,7 +16505,7 @@ function renderTrips(el) {
             }).join("")}
         </div>`;
     } else if (akSubTab === "maint") {
-        bodyHtml = `<div id="ak-maint-v2-root"></div>`;
+        bodyHtml = `<div id="ak-maint-v2-root" class="notranslate"></div>`;
         setTimeout(() => { if (typeof renderAkMaintV2 === "function") renderAkMaintV2(); }, 0);
     } else if (false && akSubTab === "maint_legacy") {
         const mFilter = window._akMaintFilter || "all";
@@ -16499,6 +17075,13 @@ window.saveDieselFill = function() {
     if (!isNsrPlace && !cost) return showToast("⚠️ டீசல் தொகை (₹) தேவை!");
     if (isNsrPlace && !litres && !cost) return showToast("⚠️ லிட்டர் அளவை உள்ளிடவும்!");
     const db = loadDB(); db.akDieselLogs = db.akDieselLogs || [];
+    const dupKey = date + "|" + cost + "|" + litres;
+    const dup = db.akDieselLogs.find(x => akSameFill(x, date, cost) && (cost > 0 || Number(x.litres || 0) === litres));
+    if (dup && window._akDupDieselOk !== dupKey) {
+        window._akDupDieselOk = dupKey;
+        return showToast(`⚠️ ${fmtD(date)} அன்று ₹${cost} ஏற்கனவே பதிவாகியுள்ளது${dup.linkedCustomerName ? " (" + dup.linkedCustomerName + ")" : ""}. இரண்டாவது முறை என்றால் மீண்டும் "சேமி" அழுத்தவும்.`);
+    }
+    window._akDupDieselOk = "";
     const prev = db.akDieselLogs.find(x => (x.odometer || 0) > 0), prevOdometer = prev ? (prev.odometer || 0) : 0;
     const kmRun = (prevOdometer > 0 && odometer > prevOdometer) ? (odometer - prevOdometer) : 0;
     const time = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
@@ -16506,8 +17089,10 @@ window.saveDieselFill = function() {
     if (rateVal > 0) db.settings.lastDieselRate = rateVal;
     db.akDieselLogs.unshift({ id: uid("dl"), source, date, time, odometer, prevOdometer, kmRun, bunk, litres, ratePerLitre: rateVal, cost, createdBy: creatorLabel() });
     logAct(db, "டீசல் பதிவு", `${bunk} (${source}) - ₹${cost}`);
+    const same = cost > 0 ? (db.akTrips || []).find(t => normalizeDate(t.date) === date && akSameFill({ date: t.date, cost: akLooseTripDiesel(db, t) }, date, cost)) : null;
+    if (same) { akSetLink(db.akDieselLogs[0], same); try { localStorage.setItem('ak_trips', JSON.stringify(db.akTrips)); } catch (e) {} }
     saveDB(db); $("dl-odo").value = ""; $("dl-bunk").value = ""; $("dl-lit").value = ""; $("dl-cost").value = "";
-    showToast("✅ டீசல் பதிவு சேமிக்கப்பட்டது!"); if (akSubTab === "diesel") renderTrips($("app-view")); else renderDieselFillList();
+    showToast(same ? `🔗 ${same.customerName} டிரிப்புடன் இணைத்து சேமிக்கப்பட்டது!` : "✅ டீசல் பதிவு சேமிக்கப்பட்டது!"); if (akSubTab === "diesel") renderTrips($("app-view")); else renderDieselFillList();
 };
 window.exportDieselPDF = function() {
     const list = loadDB().akDieselLogs || [], tot = sumArr(list, d => d.cost || 0);
@@ -16526,31 +17111,33 @@ window.renderDieselFillList = function() {
     const db = loadDB(), entries = [];
     (db.akDieselLogs || []).forEach(d => {
         const autoOdo = d.odometer || (window.akGetOdoOnDate ? window.akGetOdoOnDate(d.date) : 0);
-        const mil = (d.kmRun > 0 && d.litres > 0) ? (d.kmRun / d.litres).toFixed(1) + " km/L" : "-";
-        const srcBadge = d.source === "nsr" ? '<span class="badge badge-blue">⚡ NSR ஃப்ரீ</span>' : (d.source === "can" ? '<span class="badge badge-amber">🛢️ கேன்</span>' : '<span class="badge badge-green">⛽ பங்க்</span>');
+        const _rawMil = (d.kmRun > 0 && d.litres > 0) ? (d.kmRun / d.litres) : 0;
+        const mil = (_rawMil > 0 && _rawMil <= 35) ? _rawMil.toFixed(1) + " km/L" : "";
+        const srcBadge = (d.source === "can" || d.source === "nsr") ? '<span class="badge badge-amber">🛢️ கேன்</span>' : '<span class="badge badge-green">⛽ பங்க்</span>';
+        const dispBunk = (d.source === "nsr" && (!d.bunk || d.bunk === "பங்க்")) ? "⚡ NSR" : d.bunk;
         entries.push({
             sortDate: normalizeDate(d.date),
             dateLabel: fmtD(d.date),
             cardHtml: `<div class="ak-tl-card" data-lp-type="ak_diesel" data-lp-id="${sid(d.id)}" style="cursor:pointer;" onclick="openDieselDetailModal('${sid(d.id)}')">
                 <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
                     <div style="min-width:0;flex:1;">
-                        <div style="font-weight:900;font-size:13.5px;">${srcBadge} ${esc(d.bunk)}</div>
+                        <div style="font-weight:900;font-size:13.5px;">${srcBadge} ${esc(dispBunk)}</div>
                         ${d.linkedCustomerName ? `<div style="margin-top:2px;font-size:11.5px;font-weight:800;color:#15803d;">👤 ${esc(d.linkedCustomerName)}</div>` : ""}
                     </div>
                     <div style="text-align:right;flex-shrink:0;">
                         <div style="font-weight:900;font-size:14px;">₹${d.cost}</div>
-                        <div class="muted" style="font-size:11px;">${d.litres ? d.litres + "L" : ""}${d.kmRun > 0 ? ` • ${mil}` : ""}</div>
+                        <div class="muted" style="font-size:11px;">${d.litres ? d.litres + "L" : ""}${mil ? ` • ${mil}` : ""}</div>
                     </div>
                 </div>
             </div>`
         });
     });
     const _rdLinkedIds = new Set((db.akDieselLogs || []).map(d => String(d.linkedTripId || "")).filter(Boolean));
-    getAkTrips().filter(t => (t.dieselCost || 0) > 0 && !t.linkedDieselId && !_rdLinkedIds.has(String(t.id))).forEach(t => {
+    getAkTrips().filter(t => akLooseTripDiesel(db, t) > 0).forEach(t => {
         entries.push({
             sortDate: normalizeDate(t.date),
             dateLabel: fmtD(t.date),
-            cardHtml: `<div class="ak-tl-card" style="border-left:4px solid #059669;cursor:pointer;" onclick="openAkTripDetailModal(${t.id})">
+            cardHtml: `<div class="ak-tl-card" style="border-left:4px solid #059669;cursor:pointer;" onclick="openTripDieselActionModal('${sid(t.id)}')">
                 <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
                     <div style="min-width:0;flex:1;">
                         <div style="font-weight:900;font-size:13.5px;"><span class="badge badge-green">🚚 டிரிப் டீசல்</span> ${esc(t.customerName)}</div>
@@ -16673,7 +17260,7 @@ function getExpiryBadge(dateString) {
     if (diffDays <= 15) return `<span class="badge badge-amber">(இன்னும் ${diffDays} நாட்கள்)</span>`;
     return `<span class="badge badge-green">(செல்லுபடியாகும்)</span>`;
 }
-window.openEditDocs = function() {
+window.openVehicleDocsModal = window.openEditDocs = function() {
     const vehicleDocs = getVehicleDocs();
     $('editVehicleNo').value = vehicleDocs.vehicleNo; $('editFcDate').value = vehicleDocs.fcExpiry;
     $('editInsDate').value = vehicleDocs.insuranceExpiry; $('editPucDate').value = vehicleDocs.pollutionExpiry;
@@ -16866,9 +17453,40 @@ window.saveTrip = function() {
         $("tripNsrSave").checked = false;
     }
     window._akLastSavedTripId = savedTrip ? savedTrip.id : null;
+    try {
+        const pendDlId = window._akPendingLinkedDieselId || ($("tripLinkedDieselId") ? $("tripLinkedDieselId").value : "");
+        if (savedTrip && pendDlId) {
+            db.akDieselLogs = db.akDieselLogs || [];
+            db.akDieselLogs.forEach(x => { if (String(x.linkedTripId || "") === String(savedTrip.id) && String(x.id) !== String(pendDlId)) { delete x.linkedTripId; delete x.linkedCustomerName; } });
+            const dl = db.akDieselLogs.find(x => String(x.id) === String(pendDlId));
+            if (dl) {
+                dl.linkedTripId = savedTrip.id;
+                dl.linkedCustomerName = (savedTrip.customerName || "") + (savedTrip.date ? " (" + fmtD(savedTrip.date) + ")" : "");
+                savedTrip.linkedDieselId = dl.id;
+            }
+            window._akPendingLinkedDieselId = "";
+            if ($("tripLinkedDieselId")) $("tripLinkedDieselId").value = "";
+        } else if (savedTrip && savedTrip.linkedDieselId) {
+            const dl = (db.akDieselLogs || []).find(x => String(x.id) === String(savedTrip.linkedDieselId) || String(x.linkedTripId || "") === String(savedTrip.id));
+            if (dl) {
+                if (savedTrip.dieselCost > 0) dl.cost = savedTrip.dieselCost;
+                dl.linkedCustomerName = (savedTrip.customerName || "") + (savedTrip.date ? " (" + fmtD(savedTrip.date) + ")" : "");
+            }
+        }
+        if (savedTrip && (savedTrip.startKm > 0 || savedTrip.endKm > 0)) {
+            db.akDailyKm = db.akDailyKm || [];
+            const dt = normalizeDate(savedTrip.date || today());
+            const dk = db.akDailyKm.find(k => normalizeDate(k.date) === dt);
+            if (dk) {
+                if (savedTrip.startKm > 0 && (!dk.startKm || savedTrip.startKm < dk.startKm)) dk.startKm = savedTrip.startKm;
+                if (savedTrip.endKm > 0 && savedTrip.endKm > (dk.endKm || 0)) dk.endKm = savedTrip.endKm;
+                if (dk.startKm > 0 && dk.endKm > dk.startKm) dk.totalKm = dk.endKm - dk.startKm;
+            }
+        }
+    } catch (e) {}
     if (savedTrip) syncTripToNsrBill(db, savedTrip, trips);
     db.akTrips = trips; try { localStorage.setItem('ak_trips', JSON.stringify(trips)); } catch (e) {}
-    saveDB(db); clearTripForm(); closeAddSheet(); renderTripList(); if (typeof akSubTab !== 'undefined' && (akSubTab === 'akbills' || akSubTab === 'menu')) renderTrips($('app-view'));
+    saveDB(db); clearTripForm(); closeAddSheet(); renderTripList(); if (typeof renderDieselFillList === 'function' && $('dieselFillList')) renderDieselFillList(); if (typeof akSubTab !== 'undefined' && (akSubTab === 'akbills' || akSubTab === 'menu')) renderTrips($('app-view'));
 };
 function syncTripToNsrBill(db, trip, allTrips) {
     if (!db || !trip) return;
@@ -16942,6 +17560,8 @@ window.editTrip = function(id) {
         renderTrips($('app-view'));
     }
     currentEditingTripId = trip.id;
+    if ($('tripLinkedDieselId')) $('tripLinkedDieselId').value = trip.linkedDieselId || "";
+    window._akPendingLinkedDieselId = trip.linkedDieselId || "";
     $('tripFormTitle').innerText = "✏️ டிரிப் விவரத்தை எடிட் செய்";
     let nd = String(trip.date || "").trim();
     if (/^\d{2}\/\d{2}\/\d{4}$/.test(nd)) { const p = nd.split("/"); nd = `${p[2]}-${p[1]}-${p[0]}`; }
@@ -16989,7 +17609,8 @@ window.clearTripForm = function() {
     currentEditingTripId = null;
     if ($('tripFormTitle')) $('tripFormTitle').innerText = (akSubTab === "nsr") ? "⚡ புதிய NSR பொருள் வண்டி டிரிப்" : "➕ புதிய தனி வண்டி வாடகை டிரிப்";
     if ($('tripDate')) $('tripDate').value = today();
-    ["customerName","customerPhone","fromLocation","toLocation","tripEndKm","tripDirectKm","rentAmount","dieselCost","tollCharge","tripDiscount","tripNsrItem","tripNsrRent","tripNote"].forEach(id => { if ($(id)) $(id).value = ""; });
+    ["customerName","customerPhone","fromLocation","toLocation","tripEndKm","tripDirectKm","rentAmount","dieselCost","tollCharge","tripDiscount","tripNsrItem","tripNsrRent","tripNote","tripLinkedDieselId"].forEach(id => { if ($(id)) $(id).value = ""; });
+    window._akPendingLinkedDieselId = "";
     if ($('tripStartKm')) $('tripStartKm').value = getAkLastEndKm() || "";
     if ($('trip-stops-wrap')) $('trip-stops-wrap').innerHTML = "";
     if ($('tripNsrOutside')) $('tripNsrOutside').checked = false;
@@ -17223,7 +17844,7 @@ window.toggleTripDriver = function(nm) {
 function getAkDateDiesel(db, trips, dt) {
     const dLogs = (db.akDieselLogs || []).filter(d => normalizeDate(d.date) === dt);
     const _dlLinkedIds = new Set(dLogs.map(d => String(d.linkedTripId || '')).filter(Boolean));
-    const dTrips = (trips || []).filter(t => normalizeDate(t.date) === dt && (t.dieselCost > 0 || t.dieselLitres > 0) && !t.linkedDieselId && !_dlLinkedIds.has(String(t.id)));
+    const dTrips = (trips || []).filter(t => normalizeDate(t.date) === dt && (t.dieselCost > 0 || t.dieselLitres > 0) && !akLogsOfTrip(db, t).length);
     const dKms = (db.akDailyKm || []).filter(k => normalizeDate(k.date) === dt);
     const litres = sumArr(dLogs, d => d.litres || 0) + sumArr(dTrips, t => t.dieselLitres || 0) + sumArr(dKms, k => k.dieselLitres || 0);
     const cost = sumArr(dLogs, d => d.cost || 0) + sumArr(dTrips, t => t.dieselCost || 0) + sumArr(dKms, k => k.dieselCost || 0);
@@ -17480,7 +18101,7 @@ window.calculateProfitSummary = function() {
     const db = loadDB(), trips = getAkTrips();
     const totalRent = sumArr(trips.filter(t => t.payMethod !== "Own Use" && !isOutsideRentalTrip(t)), t => Math.max(0, (t.rentAmount || 0) - (t.discount || 0)));
     const _cpsLinkedIds = new Set((db.akDieselLogs || []).map(d => String(d.linkedTripId || "")).filter(Boolean));
-    const totalExp = sumArr(trips, t => ((!t.linkedDieselId && !_cpsLinkedIds.has(String(t.id))) ? (t.dieselCost || 0) : 0) + (t.outsideVehicleCost || 0)) + sumArr(db.akDieselLogs || [], d => d.cost || 0) + sumArr(db.akDailyKm || [], k => k.dieselCost || 0) + sumArr(db.akMaintLogs || [], m => m.cost || 0) + sumArr(db.akPurchases || [], p => p.amount || 0);
+    const totalExp = sumArr(trips, t => akLooseTripDiesel(db, t) + (t.outsideVehicleCost || 0)) + sumArr(db.akDieselLogs || [], d => d.cost || 0) + sumArr(db.akDailyKm || [], k => k.dieselCost || 0) + sumArr(db.akMaintLogs || [], m => m.cost || 0) + sumArr(db.akPurchases || [], p => p.amount || 0);
     if ($('totalIncomeDisplay')) $('totalIncomeDisplay').innerText = `₹${totalRent}`;
     if ($('totalExpenseDisplay')) $('totalExpenseDisplay').innerText = `₹${totalExp}`;
     if ($('netProfitDisplay')) $('netProfitDisplay').innerText = `₹${totalRent - totalExp}`;
@@ -17624,7 +18245,7 @@ window.viewTripBill = function(id, mode = "full") {
 window.exportAllTripsPDF = function () {
     const db = loadDB(), trips = getAkTrips();
     const totalRent = sumArr(trips.filter(t => t.payMethod !== "Own Use"), t => Math.max(0, (t.rentAmount || 0) - (t.discount || 0)));
-    const totalDiesel = sumArr(trips, t => t.dieselCost || 0) + sumArr(db.akDieselLogs || [], d => d.cost || 0);
+    const totalDiesel = sumArr(trips, t => akLooseTripDiesel(db, t)) + sumArr(db.akDieselLogs || [], d => d.cost || 0);
     const totalMaint = sumArr(db.akMaintLogs || [], m => m.cost || 0) + sumArr(db.akPurchases || [], p => p.amount || 0);
     const rows = trips.map((t, i) => `<tr><td>${i + 1}</td><td>${fmtD(t.date)}</td><td>${esc(t.customerName)}</td><td>${esc(tripRouteText(t))}</td><td>₹${t.rentAmount}</td><td>₹${t.dieselCost}</td></tr>`).join("");
     const waTxt = `*🚚 AK TRANSPORT மொத்த அறிக்கை*\nடிரிப்கள்: ${trips.length}\nமொத்த வாடகை: *₹${totalRent}*\nமொத்த டீசல்: *₹${totalDiesel}*\nமெயின்டனன்ஸ் & கொள்முதல்: *₹${totalMaint}*\nநிகர லாபம்: *₹${totalRent - totalDiesel - totalMaint}*`;
@@ -18113,7 +18734,7 @@ window.renderReports = function(el) {
     const akIncome = sumArr(mAkTrips.filter(t => t.payMethod !== "Own Use" && !isOutsideRentalTrip(t)), t => Math.max(0, (t.rentAmount || 0) - (t.discount || 0)));
     const linkedTripIds = new Set(db.bills.map(b => String(b.sourceTripId || "")).filter(Boolean));
     const akNsrIncome = sumArr(mAkTrips.filter(t => t.payMethod !== "Own Use" && !isOutsideRentalTrip(t) && !linkedTripIds.has(String(t.id))), t => t.nsrRent || 0);
-    const akDiesel = sumArr(mAkTrips, t => (t.dieselCost || 0) + (t.outsideVehicleCost || 0)) + sumArr((db.akDieselLogs || []).filter(d => (d.date || "").startsWith(prefix)), d => d.cost || 0) + sumArr((db.akDailyKm || []).filter(k => (k.date || "").startsWith(prefix)), k => k.dieselCost || 0);
+    const akDiesel = sumArr(mAkTrips, t => akLooseTripDiesel(db, t) + (t.outsideVehicleCost || 0)) + sumArr((db.akDieselLogs || []).filter(d => (d.date || "").startsWith(prefix)), d => d.cost || 0) + sumArr((db.akDailyKm || []).filter(k => (k.date || "").startsWith(prefix)), k => k.dieselCost || 0);
     const akMaint = sumArr((db.akMaintLogs || []).filter(m => (m.date || "").startsWith(prefix)), m => m.cost || 0) + sumArr((db.akPurchases || []).filter(p => (p.date || "").startsWith(prefix)), p => p.amount || 0);
 
     const nsrIncome = billIncome + akNsrIncome;
@@ -18142,7 +18763,7 @@ window.renderReports = function(el) {
     const _repLinkedDsl = new Set((db.akDieselLogs || []).map(d => String(d.linkedTripId || "")).filter(Boolean));
     const mDieselLogs = (db.akDieselLogs || []).filter(d => normalizeDate(d.date || "").startsWith(prefix));
     const akDieselPure = sumArr(mDieselLogs, d => d.cost || 0)
-        + sumArr(mAkTrips.filter(t => !t.linkedDieselId && !_repLinkedDsl.has(String(t.id))), t => t.dieselCost || 0)
+        + sumArr(mAkTrips, t => akLooseTripDiesel(db, t))
         + sumArr((db.akDailyKm || []).filter(k => normalizeDate(k.date || "").startsWith(prefix)), k => k.dieselCost || 0);
     const akDieselLit = sumArr(mDieselLogs, d => d.litres || 0) + sumArr((db.akDailyKm || []).filter(k => normalizeDate(k.date || "").startsWith(prefix)), k => k.dieselLitres || 0);
     const akMaintOnly = sumArr((db.akMaintLogs || []).filter(m => normalizeDate(m.date || "").startsWith(prefix)), m => m.cost || 0);
@@ -18492,6 +19113,7 @@ function restoreTrashItem(db, idx) {
     } else if (item.type === "trip") {
         db.akTrips = Array.isArray(db.akTrips) ? db.akTrips : getAkTrips();
         db.akTrips.unshift(item.data);
+        (db.akDieselLogs || []).forEach(d => { if (item.data.linkedDieselId && String(d.id) === String(item.data.linkedDieselId) && !d.linkedTripId) akSetLink(d, item.data); });
         try { localStorage.setItem("ak_trips", JSON.stringify(db.akTrips)); } catch (e) {}
         if (db.settings && db.settings.deletedIds && item.data && item.data.id !== undefined) delete db.settings.deletedIds[String(item.data.id)];
         if (typeof syncTripToNsrBill === "function") syncTripToNsrBill(db, item.data, db.akTrips);
@@ -18503,6 +19125,14 @@ function restoreTrashItem(db, idx) {
         db.akPurchases = db.akPurchases || []; db.akPurchases.push(item.data);
     } else if (item.type === "ak_diesel") {
         db.akDieselLogs = db.akDieselLogs || []; db.akDieselLogs.unshift(item.data);
+        if (db.settings && db.settings.deletedIds) delete db.settings.deletedIds[String(item.data.id)];
+        const rt = (db.akTrips || []).find(t => String(t.id) === String(item.data.linkedTripId || ""));
+        if (rt) {
+            if (akLogsOfTrip(db, rt).length === 1) rt.dieselCost = Number(item.data.cost || 0);
+            else rt.dieselCost = Number(rt.dieselCost || 0) + Number(item.data.cost || 0);
+            rt.linkedDieselId = item.data.id;
+            try { localStorage.setItem("ak_trips", JSON.stringify(db.akTrips)); } catch (e) {}
+        } else akUnsetLink(item.data);
     } else if (item.type === "ak_daily_km") {
         db.akDailyKm = db.akDailyKm || []; db.akDailyKm.unshift(item.data);
     } else if (item.type === "assignment") {
@@ -19533,7 +20163,7 @@ window.saveSecurityQuestionsSettings = async function () {
     } catch (e) { showToast("❌ இணையம் இல்லை!"); }
 };
 
-function enableNotifications() {
+window.enableNotifications = function enableNotifications() {
     if (!("Notification" in window)) return showToast("இந்த பிரவுசரில் Notification வசதி இல்லை.");
     Notification.requestPermission().then(p => {
         if (p === "granted") {
@@ -20615,9 +21245,13 @@ window.nsrQrSvg = function (text, size = 86) {
     const first = list[0], last = list[list.length - 1];
     const period = first === last || first.date === last.date ? fmtD(first.date) : fmtD(first.date) + " – " + fmtD(last.date);
     const invNo = list.length > 1 ? getTripInvoiceNo(last) : getTripInvoiceNo(trip);
+    const _invDLogs = (loadDB().akDieselLogs || []);
     const rows = list.map((t, i) => {
       const p = parts(t);
-      return `<tr><td style="width:22px;color:#64748b;font-weight:700;">${i + 1}</td><td><div style="font-size:10px;color:#1e40af;font-weight:800;margin-bottom:1px;">${fmtD(t.date)}</div>${routeCell(t)}${p.toll > 0 ? `<div style="font-size:10px;color:#64748b;margin-top:2px;">🛣️ டோல்: ${R(p.toll)}</div>` : ""}</td>${showKm ? `<td class="r">${kmOf(t) > 0 ? kmOf(t) : "-"}</td>` : ""}<td class="r" style="font-weight:800;">${R(p.rent)}</td></tr>`
+      const _dl = _invDLogs.find(d => (t.linkedDieselId && String(d.id) === String(t.linkedDieselId)) || String(d.linkedTripId || "") === String(t.id));
+      const _dslBunk = (_dl && _dl.bunk) || t.dieselBunk || "";
+      const _dslAmt = p.dsl > 0 ? p.dsl : (_dl ? num(_dl.cost) : num(t.dieselCost));
+      return `<tr><td style="width:22px;color:#64748b;font-weight:700;">${i + 1}</td><td><div style="font-size:10px;color:#1e40af;font-weight:800;margin-bottom:1px;">${fmtD(t.date)}</div>${routeCell(t)}${p.toll > 0 ? `<div style="font-size:10px;color:#64748b;margin-top:2px;">🛣️ டோல்: ${R(p.toll)}</div>` : ""}${_dslAmt > 0 ? `<div style="font-size:10px;color:#0369a1;margin-top:2px;font-weight:700;">⛽ டீசல்${_dslBunk ? ": " + esc(_dslBunk) : ""} — ${R(_dslAmt)}</div>` : ""}</td>${showKm ? `<td class="r">${kmOf(t) > 0 ? kmOf(t) : "-"}</td>` : ""}<td class="r" style="font-weight:800;">${R(p.rent)}</td></tr>`
         + (p.nsr > 0 ? `<tr><td></td><td class="aki-rt"><small style="color:#0f172a;font-size:11px">⚡ NSR பொருள் வாடகை${t.nsrItem || t.tripNote ? " — <b>" + esc(t.nsrItem || t.tripNote) + "</b>" : ""}</small></td>${showKm ? `<td class="r">-</td>` : ""}<td class="r" style="font-weight:800;">${R(p.nsr)}</td></tr>` : "");
     }).join("");
     const methods = [...new Set(list.map(t => t.payMethod || "Cash"))].join(" / ");
@@ -20723,7 +21357,7 @@ window.nsrQrSvg = function (text, size = 86) {
       const pt = payTotals(list), grand = list.reduce((s, t) => s + grandOf(t), 0), km = list.reduce((s, t) => s + kmOf(t), 0);
       html = toggle + customerHTML(trip, list, st, docs);
       const incKm = !!(S.showKm && km > 0);
-      wa = `*🚚 AK TRANSPORT - ${invNo}*\n-----------------------------------\n*வாடிக்கையாளர்:* ${trip.customerName}\n` + list.map((t, i) => { const p = parts(t); return `${i + 1}. ${fmtD(t.date)} • ${tripRouteText(t)}${incKm && kmOf(t) > 0 ? " • " + kmOf(t) + " KM" : ""}\n   வாடகை ₹${p.rent + p.nsr}${p.toll ? " + டோல் ₹" + p.toll : ""}${p.dsl ? " + டீசல் ₹" + p.dsl : ""}${p.oth ? " + இதர ₹" + p.oth : ""}${p.disc ? " − தள்ளுபடி ₹" + p.disc : ""}`; }).join("\n")
+      wa = `*🚚 AK TRANSPORT - ${invNo}*\n-----------------------------------\n*வாடிக்கையாளர்:* ${trip.customerName}\n` + list.map((t, i) => { const p = parts(t); const _dl = (loadDB().akDieselLogs || []).find(d => (t.linkedDieselId && String(d.id) === String(t.linkedDieselId)) || String(d.linkedTripId || "") === String(t.id)); const _dbunk = (_dl && _dl.bunk) || t.dieselBunk || ""; const _damt = p.dsl > 0 ? p.dsl : (_dl ? num(_dl.cost) : num(t.dieselCost)); return `${i + 1}. ${fmtD(t.date)} • ${tripRouteText(t)}${incKm && kmOf(t) > 0 ? " • " + kmOf(t) + " KM" : ""}\n   வாடகை ₹${p.rent + p.nsr}${p.toll ? " + டோல் ₹" + p.toll : ""}${_damt ? " • ⛽ டீசல்" + (_dbunk ? " (" + _dbunk + ")" : "") + ": ₹" + _damt : ""}${p.oth ? " + இதர ₹" + p.oth : ""}${p.disc ? " − தள்ளுபடி ₹" + p.disc : ""}`; }).join("\n")
         + `\n-----------------------------------\n${list.length} டிரிப்${incKm ? " • " + Math.round(km * 10) / 10 + " KM" : ""}\n*மொத்த தொகை: ₹${grand}*` + (pt.bal > 0 ? `\n*⏳ பாக்கி: ₹${pt.bal}*` : "\n*✅ PAID*") + `\n🙏 நன்றி!`;
       phone = trip.phone; title = `AK_Invoice_${trip.customerName}_${first.date}`;
     }
@@ -20831,7 +21465,7 @@ window.nsrQrSvg = function (text, size = 86) {
     const trips = getAkTrips(), t = trips.find(x => String(x.id) === String(id)); if (!t) return;
     const c = JSON.parse(JSON.stringify(t));
     c.id = Date.now(); c.invoiceNo = "AK-" + String(trips.length + 1).padStart(4, "0"); c.date = today(); c.payMethod = "Pending";
-    c.startKm = 0; c.endKm = 0; c.totalKm = 0; c.createdBy = creatorLabel(); delete c.linkedDieselId;
+    c.startKm = 0; c.endKm = 0; c.totalKm = 0; c.createdBy = creatorLabel(); delete c.linkedDieselId; c.dieselCost = 0; c.dieselLitres = 0;
     trips.unshift(c); const db = loadDB(); logAct(db, "டிரிப் நகல்", t.customerName); persist(trips, db, c);
     try { closeModal("day-details-modal"); } catch (e) {} showToast("📑 புதிய டிரிப் உருவாக்கப்பட்டது (Pending)"); refresh();
   };
@@ -21594,7 +22228,7 @@ document.addEventListener("DOMContentLoaded", function () {
     try {
       const db = typeof loadDB === "function" ? loadDB() : { settings: {} };
       let photo = (db && db.settings && db.settings.akAdminPhoto) || window._akAdminPhotoCache || ""; if (!photo) { try { photo = localStorage.getItem("AK_ADMIN_PHOTO_V1") || ""; } catch (e) {} }
-      const uname = (typeof currentUserName !== "undefined" && currentUserName) ? currentUserName : "Arunkumar";
+      const uname = (db && db.settings && db.settings.profileName) ? db.settings.profileName : ((typeof currentUserName !== "undefined" && currentUserName) ? currentUserName : "Arunkumar");
       const ini = uname.charAt(0).toUpperCase() || "A";
       const av = document.getElementById("nsr-account-btn");
       const sbAv = document.getElementById("ak-sb-avatar");
@@ -22058,22 +22692,7 @@ document.addEventListener("DOMContentLoaded", function () {
   // 2. Maintenance Menu Grid Filter
   
 
-  // 3. Long-Press on Dashboard Menu Card to Activate Move / Reorder Mode
-  let lpTimer = null;
-  document.addEventListener("pointerdown", (e) => {
-    const card = e.target && e.target.closest && e.target.closest(".menu-card");
-    if (!card || (window._akActiveTab && window._akActiveTab !== "menu")) return;
-    lpTimer = setTimeout(() => {
-      if (typeof toggleAkOrderEdit === "function") {
-        if (typeof hapticTap === "function") hapticTap(25);
-        toggleAkOrderEdit();
-        if (typeof showToast === "function") showToast("🔀 மெனு இடம் மாற்றம் & எடிட் ஆன்!");
-      }
-    }, 550);
-  });
-  ["pointerup", "pointercancel", "pointermove"].forEach(ev => {
-    document.addEventListener(ev, () => { if (lpTimer) { clearTimeout(lpTimer); lpTimer = null; } }, { passive: true });
-  });
+  /* menu-card reorder long-press moved to Settings -> Menus */
 })();
 </script>
 
@@ -22135,84 +22754,131 @@ document.addEventListener("DOMContentLoaded", function () {
     if (typeof showToast === "function") showToast("✅ KM விவரம் டிரிப்பில் இணைக்கப்பட்டது!");
   };
 
-  // 3. 1-Tap Diesel Link Picker in Trip Form
+  // 3. 1-Tap Diesel Link Picker in Trip Form + 1-Circle Auto-Link + Pair Merge
+  const pickedEl = () => document.getElementById("tripLinkedDieselId");
   window.akOpenDieselLinkPicker = function () {
     const db = loadDB();
-    const tDate = (document.getElementById("tripDate") && document.getElementById("tripDate").value) ? normalizeDate(document.getElementById("tripDate").value) : today();
-    const list = (db.akDieselLogs || []).filter(d => !d.linkedTripId).slice().sort((a, b) => {
-      const aMatch = normalizeDate(a.date) === tDate ? 1 : 0, bMatch = normalizeDate(b.date) === tDate ? 1 : 0;
-      if (aMatch !== bMatch) return bMatch - aMatch;
-      return (b.date || "").localeCompare(a.date || "");
+    const tEl = document.getElementById("tripDate");
+    const tDate = tEl && tEl.value ? normalizeDate(tEl.value) : today();
+    const editId = typeof window.akEditingTripId === "function" ? window.akEditingTripId() : null;
+    const list = (db.akDieselLogs || []).filter(d => akIsFreeLog(db, d) || String(d.linkedTripId) === String(editId)).sort((a, b) => {
+      const am = normalizeDate(a.date) === tDate ? 1 : 0, bm = normalizeDate(b.date) === tDate ? 1 : 0;
+      return am !== bm ? bm - am : (b.date || "").localeCompare(a.date || "");
     }).slice(0, 15);
     const body = document.getElementById("ddm-body"), title = document.getElementById("ddm-title");
     if (!body || !title) return;
     title.textContent = "⛽ டீசல் பதிவு இணை (Link Diesel)";
-    const listHtml = list.length ? list.map(d => `
-      <div class="list-card" style="padding:10px;margin-bottom:7px;cursor:pointer;" onclick="akApplyDieselLink('${d.id}',${Number(d.cost||0)})">
+    const rows = list.length ? list.map(d => `
+      <div class="list-card" style="padding:10px;margin-bottom:7px;cursor:pointer;" onclick="akApplyDieselLink('${sid(d.id)}',${Number(d.cost || 0)})">
         <div style="display:flex;justify-content:space-between;align-items:center;">
-          <b>📅 ${typeof fmtD === "function" ? fmtD(d.date) : d.date} • ${esc(d.bunk || "பங்க்")}</b>
-          <span class="badge badge-green">₹${d.cost || 0}</span>
+          <b>📅 ${fmtD(d.date)} • ${esc(d.bunk || "பங்க்")}</b><span class="badge badge-green">₹${d.cost || 0}</span>
         </div>
         <div class="muted" style="margin-top:3px;">${d.litres ? d.litres + " L" : ""}${d.odometer ? " • Odo: " + d.odometer + " KM" : ""}</div>
       </div>`).join("") : `<div class="muted" style="margin-bottom:8px;">இணைக்கப்படாத டீசல் பதிவுகள் இல்லை.</div>`;
-    body.innerHTML = listHtml + `
-      <div style="margin-top:10px;padding-top:10px;border-top:1px dashed var(--border-light);">
-        <div style="font-weight:800;font-size:12.5px;margin-bottom:6px;">➕ லிஸ்டில் இல்லையா? புதிய டீசல் சேர்</div>
-        <div class="form-grid-2">
-          <div class="form-group"><label class="form-label">பங்க்</label><input id="ak-qd-bunk" class="form-input" value="பங்க்"></div>
-          <div class="form-group"><label class="form-label">தொகை (₹) *</label><input id="ak-qd-cost" type="number" class="form-input" placeholder="1000"></div>
-        </div>
-        <button type="button" class="btn btn-primary btn-full btn-sm" onclick="akQuickAddAndLinkDiesel()">➕ சேமித்து டிரிப்பில் இணை</button>
-      </div>`;
+    body.innerHTML = rows + `
+      <div class="muted" style="margin-top:8px;">லிஸ்டில் இல்லையா? டிரிப் படிவத்தில் "டீசல் செலவு" தொகையை மட்டும் போடுங்கள். சேமிக்கும்போது டீசல் கணக்கில் தானாக ஒரு முறை பதிவாகும்.</div>
+      <button type="button" class="btn btn-red-soft btn-full btn-sm" style="margin-top:8px;" onclick="akApplyDieselLink('none',0)">✂️ இணைப்பை நீக்கு</button>`;
     openModal("day-details-modal");
   };
-  window.akQuickAddAndLinkDiesel = function () {
-    const cost = parseFloat((document.getElementById("ak-qd-cost") || {}).value) || 0;
-    if (!cost) return showToast("⚠️ டீசல் தொகை தேவை!");
-    const bunk = ((document.getElementById("ak-qd-bunk") || {}).value || "").trim() || "பங்க்";
-    const dt = (document.getElementById("tripDate") && document.getElementById("tripDate").value) ? normalizeDate(document.getElementById("tripDate").value) : today();
-    const db = loadDB(); db.akDieselLogs = db.akDieselLogs || [];
-    const rate = db.settings.lastDieselRate || 96;
-    const id = uid("dl");
-    db.akDieselLogs.unshift({ id, source: "bunk", date: dt, time: "", odometer: 0, prevOdometer: 0, kmRun: 0, bunk, litres: +(cost / rate).toFixed(2), ratePerLitre: rate, cost, createdBy: creatorLabel() });
-    saveDB(db);
-    akApplyDieselLink(id, cost);
-  };
   window.akApplyDieselLink = function (dieselId, cost) {
-    const dc = document.getElementById("dieselCost");
-    const hid = document.getElementById("tripLinkedDieselId");
-    if (dc) dc.value = cost;
+    const dc = document.getElementById("dieselCost"), hid = pickedEl(), off = dieselId === "none";
+    if (dc) dc.value = off ? "" : cost;
     if (hid) hid.value = dieselId;
-    window._akPendingLinkedDieselId = dieselId;
-    if (typeof closeModal === "function") closeModal("day-details-modal");
-    if (typeof showToast === "function") showToast("✅ ₹" + cost + " டீசல் டிரிப்பில் இணைக்கப்பட்டது!");
+    window._akPendingLinkedDieselId = off ? "" : dieselId;
+    closeModal("day-details-modal");
+    showToast(off ? "✂️ சேமித்ததும் இணைப்பு நீங்கும் (டீசல் பதிவு அப்படியே இருக்கும்)" : "🔗 ₹" + cost + " தேர்வானது. டிரிப்பைச் சேமிக்கவும்.");
   };
 
-  // Mark linked diesel log when trip saves
+  function linkTripDiesel(tripId, picked) {
+    const db = loadDB(); db.akDieselLogs = db.akDieselLogs || [];
+    const t = (db.akTrips || []).find(x => String(x.id) === String(tripId));
+    if (!t) return;
+    const amt = Number(t.dieselCost || 0);
+    let linked = akLogsOfTrip(db, t), note = "";
+    const chosen = picked && picked !== "none" ? db.akDieselLogs.find(d => String(d.id) === String(picked) && (akIsFreeLog(db, d) || String(d.linkedTripId) === String(t.id))) : null;
+    if (picked === "none" || (chosen && !linked.includes(chosen))) {
+      linked.forEach(akUnsetLink); linked = []; t.linkedDieselId = "";
+    }
+    if (chosen && !linked.length) linked = [chosen];
+    if (linked.length > 1) { linked.forEach(d => akSetLink(d, t)); }
+    else if (linked.length === 1) {
+      const d = linked[0];
+      if (amt <= 0) { akUnsetLink(d); t.linkedDieselId = ""; }
+      else {
+        if (Math.abs(Number(d.cost || 0) - amt) >= 0.5) { d.cost = amt; if (d.ratePerLitre > 0) d.litres = +(amt / d.ratePerLitre).toFixed(2); note = "✏️ இணைந்த டீசல் பதிவும் ₹" + amt + " ஆக மாற்றப்பட்டது"; }
+        akSetLink(d, t);
+      }
+    } else if (amt > 0 && picked !== "none") {
+      let d = db.akDieselLogs.find(x => akIsFreeLog(db, x) && akSameFill(x, t.date, amt));
+      if (d) note = "🔗 ஏற்கனவே போட்ட ₹" + amt + " டீசல் பதிவுடன் இணைக்கப்பட்டது (புதிதாகச் சேர்க்கவில்லை)";
+      else {
+        const rate = Number((db.settings || {}).lastDieselRate || 0);
+        d = { id: uid("dl"), source: t.dieselSource || "bunk", date: normalizeDate(t.date), time: "", odometer: Number(t.dieselOdo || 0), prevOdometer: 0, kmRun: 0, bunk: t.dieselBunk || "பங்க்", litres: rate > 0 ? +(amt / rate).toFixed(2) : 0, ratePerLitre: rate, cost: amt, createdBy: creatorLabel() };
+        db.akDieselLogs.unshift(d);
+      }
+      akSetLink(d, t);
+    } else if (picked === "none") t.dieselCost = amt;
+    try { localStorage.setItem("ak_trips", JSON.stringify(db.akTrips)); } catch (e) {}
+    saveDB(db);
+    if (note) showToast(note);
+  }
+
   const origSaveTrip = window.saveTrip;
   if (typeof origSaveTrip === "function") {
     window.saveTrip = function () {
+      const hid = pickedEl(), picked = hid ? hid.value : "";
+      window._akLastSavedTripId = null;
       const r = origSaveTrip.apply(this, arguments);
-      if (window._akPendingLinkedDieselId) {
-        try {
-          const db = loadDB();
-          const dl = (db.akDieselLogs || []).find(x => String(x.id) === String(window._akPendingLinkedDieselId));
-          const targetId = window._akLastSavedTripId;
-          const allT = typeof getAkTrips === "function" ? getAkTrips() : [];
-          const targetTrip = targetId ? allT.find(x => String(x.id) === String(targetId)) : allT[0];
-          if (dl && targetTrip) {
-            dl.linkedTripId = targetTrip.id;
-            dl.linkedCustomerName = (targetTrip.customerName || "") + (targetTrip.date ? " (" + fmtD(targetTrip.date) + ")" : "");
-            targetTrip.linkedDieselId = dl.id;
-            db.akTrips = allT;
-            saveDB(db);
-          }
-          window._akPendingLinkedDieselId = "";
-        } catch (e) {}
+      const id = window._akLastSavedTripId;
+      if (id) {
+        linkTripDiesel(id, picked);
+        if (pickedEl()) pickedEl().value = "";
+        window._akPendingLinkedDieselId = "";
+        if (typeof renderTripList === "function") renderTripList();
+        if (typeof renderDieselFillList === "function" && document.getElementById("dieselFillList")) renderDieselFillList();
       }
       return r;
     };
   }
+  ["editTrip", "clearTripForm"].forEach(fn => {
+    const orig = window[fn];
+    if (typeof orig === "function") {
+      window[fn] = function () { if (pickedEl()) pickedEl().value = ""; return orig.apply(this, arguments); };
+    }
+  });
+
+  // பழைய இரட்டைப் பதிவுகள்: ஒரே தேதி (அல்லது ±2 நாட்கள்) + ஒரே தொகை
+  window.akFindDieselPairs = function () {
+    const db = loadDB(), used = new Set(), out = [];
+    const dayDiff = (a, b) => {
+      const da = new Date(normalizeDate(a)), db2 = new Date(normalizeDate(b));
+      return (isNaN(da) || isNaN(db2)) ? 999 : Math.abs((da - db2) / 86400000);
+    };
+    (db.akTrips || []).forEach(t => {
+      const amt = akLooseTripDiesel(db, t);
+      if (amt <= 0) return;
+      let d = (db.akDieselLogs || []).find(x => !used.has(x.id) && akIsFreeLog(db, x) && akSameFill(x, t.date, amt));
+      if (!d) d = (db.akDieselLogs || []).find(x => !used.has(x.id) && akIsFreeLog(db, x) && Math.abs(Number(x.cost || 0) - amt) < 0.5 && dayDiff(x.date, t.date) <= 2);
+      if (d) { used.add(d.id); out.push({ t, d }); }
+    });
+    return out;
+  };
+  window.akOpenDieselPairs = function () {
+    const pairs = akFindDieselPairs();
+    document.getElementById("ddm-title").textContent = "🔗 பழைய இரட்டை டீசல் பதிவுகள்";
+    document.getElementById("ddm-body").innerHTML = pairs.length ? pairs.map(p => `
+      <div class="list-card" style="padding:10px;margin-bottom:7px;">
+        <b>📅 ${fmtD(p.t.date)} • ₹${p.d.cost}</b>
+        <div class="muted">🚚 டிரிப்: ${esc(p.t.customerName)}<br>⛽ பதிவு: ${esc(p.d.bunk || "பங்க்")}</div>
+        <button type="button" class="btn btn-primary btn-full btn-sm" style="margin-top:6px;" onclick="akJoinDieselPair('${sid(p.t.id)}','${sid(p.d.id)}')">🔗 ஒரே டீசல் தான் — இணை</button>
+      </div>`).join("") : `<div class="empty-state">இரட்டைப் பதிவுகள் இல்லை ✅</div>`;
+    openModal("day-details-modal");
+  };
+  window.akJoinDieselPair = function (tripId, dieselId) {
+    linkTripDiesel(tripId, dieselId);
+    if (typeof akSubTab !== "undefined" && akSubTab === "diesel") renderTrips($("app-view"));
+    akOpenDieselPairs();
+  };
 
   // 4. Customer Profile + Call + WhatsApp + Scrollable Trip & Payment Timeline
   window.akOpenCustProfileTimeline = function (cKey) {
@@ -22465,34 +23131,137 @@ if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) {
 <script id="ak-maint-v2-js">
 (function () {
   window._akMaintDetailKey = null;
+  const isEn = (db) => (typeof prefs !== "undefined" && prefs.lang === "en") || (typeof document !== "undefined" && document.documentElement.lang === "en") || ((localStorage.getItem("NSR_PREFS_V1") || "").includes('"lang":"en"')) || !!(db && db.settings && db.settings.lang === "en");
+  const mt = (ta, en, db) => isEn(db) ? en : ta;
+
+  const MAINT_META = {
+    air: {
+      en: "Tyre Air Check (7 Days)",
+      subs: [
+        { id: "tyre_air", ta: "டயர் ஏர் செக்", en: "Tyre Air Check" },
+        { id: "stepney_air", ta: "ஸ்டெப்னி ஏர் செக்", en: "Stepney Air Check" },
+        { id: "nitrogen", ta: "நைட்ரஜன் நிரப்பு", en: "Nitrogen Refill" }
+      ]
+    },
+    fluids: {
+      en: "Coolant / Brake / Steering Oil (15 Days)",
+      subs: [
+        { id: "coolant_oil", ta: "கூலன்ட் ஆயில்", en: "Coolant Oil" },
+        { id: "brake_oil", ta: "பிரேக் ஆயில்", en: "Brake Oil" },
+        { id: "steering_oil", ta: "ஸ்டீயரிங் ஆயில்", en: "Steering Oil" },
+        { id: "all_fluids", ta: "அனைத்தும் (எல்லாமே)", en: "All Fluids" }
+      ]
+    },
+    battery: {
+      en: "Battery Water & Separator (30 Days)",
+      subs: [
+        { id: "battery_water", ta: "பேட்டரி வாட்டர்", en: "Battery Water" },
+        { id: "water_sep", ta: "வாட்டர் செப்பரேட்டர்", en: "Water Separator" },
+        { id: "both", ta: "இரண்டும்", en: "Both" }
+      ]
+    },
+    airfilter_clean: {
+      en: "Air Filter Clean (3,000 KM)",
+      subs: [
+        { id: "air_clean", ta: "ஏர் ஃபில்டர் சுத்தம்", en: "Air Filter Cleaning" },
+        { id: "air_replace", ta: "ஏர் ஃபில்டர் மாற்றம்", en: "Air Filter Replacement" }
+      ]
+    },
+    grease: {
+      en: "Greasing (5,000 KM)",
+      subs: [
+        { id: "full_grease", ta: "முழு கிரீஸிங்", en: "Full Greasing" },
+        { id: "shackle_grease", ta: "ஷேக்கிள் பின் கிரீஸிங்", en: "Shackle Pin Greasing" },
+        { id: "prop_grease", ta: "புரொப்பல்லர் ஷாஃப்ட் கிரீஸிங்", en: "Propeller Shaft Greasing" }
+      ]
+    },
+    general: {
+      en: "General Service: Oil, Filter & Alignment (10,000 KM)",
+      subs: [
+        { id: "engine_oil", ta: "இன்ஜின் ஆயில்", en: "Engine Oil" },
+        { id: "oil_filter", ta: "ஆயில் ஃபில்டர்", en: "Oil Filter" },
+        { id: "alignment", ta: "வீல் அலைன்மென்ட்", en: "Wheel Alignment" },
+        { id: "full_general", ta: "ஜெனரல் சர்வீஸ் (எல்லாம்)", en: "Full General Service" }
+      ]
+    },
+    dieselfilter: {
+      en: "Diesel Filter, Air Filter & Brake/Clutch (20,000 KM)",
+      subs: [
+        { id: "diesel_filter", ta: "டீசல் ஃபில்டர்", en: "Diesel Filter" },
+        { id: "air_filter", ta: "ஏர் ஃபில்டர்", en: "Air Filter" },
+        { id: "brake_check", ta: "பிரேக் செக்கப்", en: "Brake Check" },
+        { id: "clutch_check", ta: "கிளட்ச் செக்கப்", en: "Clutch Check" },
+        { id: "all_20k", ta: "அனைத்தும் (எல்லாமே)", en: "All Items" }
+      ]
+    },
+    gear_axle: {
+      en: "Gear/Axle/Brake/Steering Oil & Bearing (40,000 KM)",
+      subs: [
+        { id: "gear_oil", ta: "கியர் ஆயில்", en: "Gear Oil" },
+        { id: "axle_oil", ta: "ஆக்ஸில் / டிஃப் ஆயில்", en: "Axle / Diff Oil" },
+        { id: "brake_oil_40", ta: "பிரேக் ஆயில்", en: "Brake Oil" },
+        { id: "steering_oil_40", ta: "ஸ்டீயரிங் ஆயில்", en: "Steering Oil" },
+        { id: "wheel_bearing", ta: "வீல் பேரிங்", en: "Wheel Bearing" },
+        { id: "all_40k", ta: "அனைத்தும் (எல்லாமே)", en: "All Items" }
+      ]
+    },
+    coolant_change: {
+      en: "Coolant Oil Change (60,000 KM)",
+      subs: [
+        { id: "coolant_change_oil", ta: "கூலன்ட் ஆயில் மாற்றம்", en: "Coolant Oil Change" },
+        { id: "radiator_flush", ta: "ரேடியேட்டர் ஃப்ளஷ்", en: "Radiator Flush" }
+      ]
+    },
+    wheel_alignment: {
+      en: "Wheel Alignment (10,000 KM)",
+      subs: [
+        { id: "wheel_align", ta: "வீல் அலைன்மென்ட்", en: "Wheel Alignment" },
+        { id: "wheel_balance", ta: "வீல் பேலன்சிங்", en: "Wheel Balancing" },
+        { id: "tyre_rotation", ta: "டயர் ரொட்டேஷன்", en: "Tyre Rotation" }
+      ]
+    }
+  };
+
+  function getTitle(def, db) {
+    const meta = MAINT_META[def.key];
+    return isEn(db) && meta ? meta.en : def.title;
+  }
+  function getShortTitle(def, db) {
+    return getTitle(def, db).split("(")[0].split(":")[0].trim();
+  }
+  function getSubs(key) {
+    return (MAINT_META[key] && MAINT_META[key].subs) ? MAINT_META[key].subs : [{ id: "general", ta: "பொது சர்வீஸ்", en: "General Service" }];
+  }
+
   function getSvcStatus(def, rec, customInt, odoNow, db) {
     const interval = Number(customInt || def.interval) || def.interval;
     if (def.mode === "days") {
       const lastD = rec.lastDate || "";
-      if (!lastD) return { cls: "amb", label: "செட் செய்யவில்லை", pct: 35, nextText: "-" };
+      if (!lastD) return { cls: "amb", label: mt("செட் செய்யவில்லை", "Not Set", db), pct: 35, nextText: "-" };
       const nextD = rec.nextDate || addDays(lastD, interval);
       const rem = Math.ceil((new Date(normalizeDate(nextD) + "T00:00:00") - new Date(today() + "T00:00:00")) / 86400000);
       const passed = Math.max(0, interval - rem);
       const pct = Math.min(100, Math.max(8, Math.round((passed / interval) * 100)));
-      if (rem <= 0) return { cls: "red", label: "⚠️ இன்று செக்", pct: 100, nextText: fmtD(nextD) };
-      if (rem <= 3) return { cls: "amb", label: rem + " நாளில்", pct, nextText: fmtD(nextD) };
-      return { cls: "grn", label: rem + " நாளில்", pct, nextText: fmtD(nextD) };
+      if (rem <= 0) return { cls: "red", label: mt("⚠️ இன்று செக்", "⚠️ Due Today", db), pct: 100, nextText: fmtD(nextD) };
+      if (rem <= 3) return { cls: "amb", label: rem + mt(" நாளில்", " days left", db), pct, nextText: fmtD(nextD) };
+      return { cls: "grn", label: rem + mt(" நாளில்", " days left", db), pct, nextText: fmtD(nextD) };
     }
     const lastKm = Number(rec.lastKm || 0);
     const nextKm = Number(rec.nextKm || (lastKm > 0 ? lastKm + interval : 0));
-    if (!nextKm) return { cls: "amb", label: "செட் செய்யவில்லை", pct: 35, nextText: "-" };
+    if (!nextKm) return { cls: "amb", label: mt("செட் செய்யவில்லை", "Not Set", db), pct: 35, nextText: "-" };
     const rem = odoNow > 0 ? (nextKm - odoNow) : interval;
     const used = odoNow > 0 && lastKm > 0 ? Math.max(0, odoNow - lastKm) : 0;
     const pct = Math.min(100, Math.max(8, Math.round((used / interval) * 100)));
-    if (rem <= 0) return { cls: "red", label: "⚠️ " + Math.abs(rem) + " KM தாண்டியது", pct: 100, nextText: nextKm.toLocaleString() + " KM" };
-    if (rem <= (def.alertBefore || 500)) return { cls: "amb", label: "இன்னும் " + rem + " KM", pct, nextText: nextKm.toLocaleString() + " KM" };
-    return { cls: "grn", label: "இன்னும் " + rem.toLocaleString() + " KM", pct, nextText: nextKm.toLocaleString() + " KM" };
+    if (rem <= 0) return { cls: "red", label: "⚠️ " + Math.abs(rem) + mt(" KM தாண்டியது", " KM overdue", db), pct: 100, nextText: nextKm.toLocaleString() + " KM" };
+    if (rem <= (def.alertBefore || 500)) return { cls: "amb", label: mt("இன்னும் " + rem + " KM", rem + " KM left", db), pct, nextText: nextKm.toLocaleString() + " KM" };
+    return { cls: "grn", label: mt("இன்னும் " + rem.toLocaleString() + " KM", rem.toLocaleString() + " KM left", db), pct, nextText: nextKm.toLocaleString() + " KM" };
   }
 
   window.renderAkMaintV2 = function () {
     const root = document.getElementById("ak-maint-v2-root");
     if (!root) return;
     const db = loadDB();
+    const en = isEn(db);
     const odoNow = typeof getAkLatestOdo === "function" ? (getAkLatestOdo(db) || 0) : 0;
     const dost = typeof getDostMaintState === "function" ? getDostMaintState(db) : {};
     const customInts = db.akDostIntervals || {};
@@ -22507,49 +23276,68 @@ if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) {
         const st = getSvcStatus(def, rec, interval, odoNow, db);
         const bg = st.cls === "red" ? "#fef2f2;color:#dc2626" : (st.cls === "amb" ? "#fffbeb;color:#d97706" : "#f0fdf4;color:#16a34a");
         const bar = st.cls === "red" ? "#dc2626" : (st.cls === "amb" ? "#d97706" : "#16a34a");
-        const shortTitle = def.title.split("(")[0].split(":")[0].trim();
-        const kw = shortTitle.slice(0, 6).toLowerCase();
+        const fullTitle = getTitle(def, db);
+        const shortTitle = getShortTitle(def, db);
+        const subs = getSubs(def.key);
+        const subMap = rec.subItems || {};
+        const kw = def.title.split("(")[0].split(":")[0].trim().slice(0, 6).toLowerCase();
         const svcLogs = logs.filter(m => (m.svcKey === def.key) || (m.desc || "").toLowerCase().includes(kw));
         const initDate = today();
         const initOdo = (window.akGetOdoOnDate ? window.akGetOdoOnDate(initDate) : odoNow) || odoNow || "";
+        const subBadges = subs.filter(s => !s.id.startsWith("all_") && s.id !== "both" && s.id !== "full_general").map(s => {
+          const sr = subMap[s.id];
+          const lbl = en ? s.en : s.ta;
+          return `<div style="display:flex;justify-content:space-between;align-items:center;padding:5px 8px;border-radius:8px;background:var(--bg-soft);font-size:11.5px;margin-bottom:4px;">
+            <b>${esc(lbl)}</b>
+            <span class="muted">${sr ? (fmtD(sr.lastDate) + (sr.lastKm ? " • " + Number(sr.lastKm).toLocaleString() + " KM" : "")) : mt("பதிவு இல்லை", "No record", db)}</span>
+          </div>`;
+        }).join("");
+
         root.innerHTML = `
-          <button type="button" class="btn btn-soft btn-sm" style="margin-bottom:10px;" onclick="window._akMaintDetailKey=null;renderAkMaintV2()">← மெயின்டனன்ஸ் மெனு</button>
+          <button type="button" class="btn btn-soft btn-sm" style="margin-bottom:10px;" onclick="window._akMaintDetailKey=null;renderAkMaintV2()">${mt("← மெயின்டனன்ஸ் மெனு", "← Maintenance Menu", db)}</button>
           <div class="card">
             <div style="display:flex;gap:10px;align-items:center;">
               <div class="akm-ico" style="margin:0;width:44px;height:44px;font-size:22px;">${def.icon}</div>
-              <div><b style="font-size:15.5px;">${esc(shortTitle)}</b><div class="muted">${esc(def.title)}</div></div>
+              <div><b style="font-size:15.5px;">${esc(shortTitle)}</b><div class="muted">${esc(fullTitle)}</div></div>
             </div>
             <div style="display:inline-block;padding:4px 10px;border-radius:99px;font-size:11.5px;font-weight:800;margin:8px 0;background:${bg};">${st.label}</div>
             <div class="akm-pbar" style="height:7px;"><div style="width:${st.pct}%;background:${bar};"></div></div>
             <div class="akm-sum3">
-              <div class="akm-sbox"><small>கடைசி தேதி</small><b>${rec.lastDate ? fmtD(rec.lastDate) : "-"}</b></div>
-              <div class="akm-sbox"><small>கடைசி KM</small><b>${rec.lastKm ? Number(rec.lastKm).toLocaleString() : "-"}</b></div>
-              <div class="akm-sbox"><small>அடுத்தது</small><b>${st.nextText}</b></div>
+              <div class="akm-sbox"><small>${mt("கடைசி தேதி", "Last Date", db)}</small><b>${rec.lastDate ? fmtD(rec.lastDate) : "-"}</b></div>
+              <div class="akm-sbox"><small>${mt("கடைசி KM", "Last KM", db)}</small><b>${rec.lastKm ? Number(rec.lastKm).toLocaleString() : "-"}</b></div>
+              <div class="akm-sbox"><small>${mt("அடுத்தது", "Next Due", db)}</small><b>${st.nextText}</b></div>
             </div>
-            <button type="button" class="btn btn-primary btn-full" onclick="akMaintQuickDoneToday('${def.key}')">✅ இன்று செய்தாச்சு</button>
+            ${subs.length > 1 ? `<div style="margin:8px 0 10px;">${subBadges}</div>` : ""}
+            <button type="button" class="btn btn-primary btn-full" onclick="akMaintQuickDoneToday('${def.key}')">${mt("✅ இன்று செய்தாச்சு", "✅ Mark Done Today", db)}</button>
           </div>
           <div class="card">
-            <div class="akm-sec" style="margin-top:0;">📝 இன்று செய்த விவரம்</div>
+            <div class="akm-sec" style="margin-top:0;">${mt("📝 இன்று செய்த விவரம்", "📝 Today's Service Entry", db)}</div>
+            <div class="form-group">
+              <label class="form-label">${mt("📌 எதை மாத்தினோம் / செக்?", "📌 Select Item Serviced", db)}</label>
+              <select id="akm-subitem" class="form-select">
+                ${subs.map(s => `<option value="${s.id}">${esc(en ? s.en : s.ta)}</option>`).join("")}
+              </select>
+            </div>
             <div class="form-grid-2">
-              <div class="form-group"><label class="form-label">தேதி</label><input type="date" id="akm-dt" class="form-input" value="${initDate}" onchange="akMaintSyncDateOdo()"></div>
-              <div class="form-group"><label class="form-label">இப்போதைய KM</label><input type="number" id="akm-km" class="form-input" value="${initOdo}"></div>
-              <div class="form-group"><label class="form-label">செலவு (₹)</label><input type="number" id="akm-cost" class="form-input" placeholder="0"></div>
-              <div class="form-group"><label class="form-label">கடை</label><input type="text" id="akm-shop" class="form-input" placeholder="மதுரை ஆட்டோ"></div>
+              <div class="form-group"><label class="form-label">${mt("தேதி", "Date", db)}</label><input type="date" id="akm-dt" class="form-input" value="${initDate}" onchange="akMaintSyncDateOdo()"></div>
+              <div class="form-group"><label class="form-label">${mt("தற்போதைய KM", "Current KM", db)}</label><input type="number" id="akm-km" class="form-input" value="${initOdo}"></div>
+              <div class="form-group"><label class="form-label">${mt("செலவு (₹)", "Cost (₹)", db)}</label><input type="number" id="akm-cost" class="form-input" placeholder="0"></div>
+              <div class="form-group"><label class="form-label">${mt("கடை / ஒர்க்‌ஷாப்", "Shop / Workshop", db)}</label><input type="text" id="akm-shop" class="form-input" placeholder="${mt("மதுரை ஆட்டோ", "Madurai Auto", db)}"></div>
             </div>
             <div class="chip-wrap" style="margin-bottom:10px;">
-              <button type="button" class="chip" onclick="window._akMaintWar='30 நாள் வாரண்டி';showToast('🛡️ +30 நாள் வாரண்டி')">+30 நாள் வாரண்டி</button>
-              <button type="button" class="chip" onclick="window._akMaintWar='3 மாதம் வாரண்டி';showToast('🛡️ +3 மாதம்')">+3 மாதம்</button>
-              <button type="button" class="chip" onclick="window._akMaintWar='6 மாதம் வாரண்டி';showToast('🛡️ +6 மாதம்')">+6 மாதம்</button>
+              <button type="button" class="chip" onclick="window._akMaintWar='${mt("30 நாள் வாரண்டி", "30 Days Warranty", db)}';showToast('🛡️ +30d')">${mt("+30 நாள் வாரண்டி", "+30d Warranty", db)}</button>
+              <button type="button" class="chip" onclick="window._akMaintWar='${mt("3 மாதம் வாரண்டி", "3 Months Warranty", db)}';showToast('🛡️ +3m')">${mt("+3 மாதம்", "+3 Months", db)}</button>
+              <button type="button" class="chip" onclick="window._akMaintWar='${mt("6 மாதம் வாரண்டி", "6 Months Warranty", db)}';showToast('🛡️ +6m')">${mt("+6 மாதம்", "+6 Months", db)}</button>
             </div>
-            <button type="button" class="btn btn-primary btn-full" onclick="akMaintSaveDetail('${def.key}')">💾 சேமி</button>
-            <button type="button" class="btn btn-soft btn-full" style="margin-top:8px;" onclick="akMaintEditInterval('${def.key}')">🔔 நினைவூட்டல் மாற்று (${interval} ${def.mode === "days" ? "நாள்" : "KM"})</button>
+            <button type="button" class="btn btn-primary btn-full" onclick="akMaintSaveDetail('${def.key}')">${mt("💾 சேமி", "💾 Save", db)}</button>
+            <button type="button" class="btn btn-soft btn-full" style="margin-top:8px;" onclick="akMaintEditInterval('${def.key}')">${mt("🔔 நினைவூட்டல் மாற்று", "🔔 Change Reminder", db)} (${interval} ${def.mode === "days" ? mt("நாள்", "Days", db) : "KM"})</button>
           </div>
           <div class="card">
-            <div class="akm-sec" style="margin-top:0;">🕒 வரலாறு (${svcLogs.length})</div>
+            <div class="akm-sec" style="margin-top:0;">${mt("🕒 வரலாறு", "🕒 History", db)} (${svcLogs.length})</div>
             ${svcLogs.length ? svcLogs.map(h => `<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px dashed var(--border-light);">
-              <div><b>${fmtD(h.date)}</b><div class="muted">${esc(h.workshop || "-")} • ${h.odometer || 0} KM</div></div>
+              <div><b>${fmtD(h.date)}</b> • <span style="color:var(--primary-deep);font-weight:700;">${esc(h.subItemLabel || h.desc || shortTitle)}</span><div class="muted">${esc(h.workshop || "-")} • ${h.odometer || 0} KM</div></div>
               <b>₹${h.cost || 0}</b>
-            </div>`).join("") : '<div class="muted">இதுவரை பதிவுகள் இல்லை.</div>'}
+            </div>`).join("") : `<div class="muted">${mt("இதுவரை பதிவுகள் இல்லை.", "No records yet.", db)}</div>`}
           </div>`;
         return;
       }
@@ -22561,7 +23349,7 @@ if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) {
       const st = getSvcStatus(def, rec, customInts[def.key], odoNow, db);
       if (st.cls === "red") cRed++; else if (st.cls === "amb") cAmb++; else cGrn++;
       const col = st.cls === "red" ? "#dc2626" : (st.cls === "amb" ? "#d97706" : "#16a34a");
-      const shortName = def.title.split("(")[0].split(":")[0].trim();
+      const shortName = getShortTitle(def, db);
       const cHtml = `<div class="akm-card is-${st.cls}" onclick="window._akMaintDetailKey='${def.key}';renderAkMaintV2()">
         <span class="akm-dot" style="background:${col};"></span>
         <div class="akm-ico">${def.icon}</div>
@@ -22575,30 +23363,30 @@ if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) {
 
     root.innerHTML = `
       <div class="akm-hero">
-        <div><h2>🛠️ வண்டி மெயின்டனன்ஸ்</h2><p>${esc(docs.vehicleNo || "TN63BH0639")} • Dost+</p></div>
+        <div><h2>${mt("🛠️ வண்டி மெயின்டனன்ஸ்", "🛠️ Vehicle Maintenance", db)}</h2><p>${esc(docs.vehicleNo || "TN63BH0639")} • Dost+</p></div>
         <div class="akm-odo-pill"><small>Odo</small><b>${odoNow ? odoNow.toLocaleString() : "0"}</b><small>KM</small></div>
       </div>
       <div class="akm-stat3">
-        <div class="akm-sp akm-sp-red"><b>${cRed}</b><span>உடனே</span></div>
-        <div class="akm-sp akm-sp-amb"><b>${cAmb}</b><span>விரைவில்</span></div>
-        <div class="akm-sp akm-sp-grn"><b>${cGrn}</b><span>சரி</span></div>
+        <div class="akm-sp akm-sp-red"><b>${cRed}</b><span>${mt("உடனே", "Due Now", db)}</span></div>
+        <div class="akm-sp akm-sp-amb"><b>${cAmb}</b><span>${mt("விரைவில்", "Soon", db)}</span></div>
+        <div class="akm-sp akm-sp-grn"><b>${cGrn}</b><span>${mt("சரி", "OK", db)}</span></div>
       </div>
-      <div class="akm-sec">⚡ விரைவு</div>
+      <div class="akm-sec">${mt("⚡ விரைவு", "⚡ Quick Actions", db)}</div>
       <div class="akm-grid2">
         <button type="button" class="akm-qblue" onclick="akMaintOpenAddNew()">
           <span class="akm-qico">➕</span>
-          <b style="display:block;font-size:13px;">புதிய பராமரிப்பு</b>
-          <small style="font-size:11px;opacity:0.85;">இன்று செய்தது சேர்</small>
+          <b style="display:block;font-size:13px;">${mt("புதிய பராமரிப்பு", "Add Service", db)}</b>
+          <small style="font-size:11px;opacity:0.85;">${mt("இன்று செய்தது சேர்", "Log today's work", db)}</small>
         </button>
         <button type="button" class="akm-qwhite" onclick="akMaintOpenAllLogs()">
           <span class="akm-qico">📋</span>
-          <b style="display:block;font-size:13px;">எல்லா பதிவுகள்</b>
-          <small style="font-size:11px;color:var(--text-muted);">${logs.length} பதிவுகள் • ₹${totCost.toLocaleString()}</small>
+          <b style="display:block;font-size:13px;">${mt("எல்லா பதிவுகள்", "All Records", db)}</b>
+          <small style="font-size:11px;color:var(--text-muted);">${logs.length} ${mt("பதிவுகள்", "logs", db)} • ₹${totCost.toLocaleString()}</small>
         </button>
       </div>
-      <div class="akm-sec">📅 நாள் அடிப்படை செக்</div>
+      <div class="akm-sec">${mt("📅 நாள் அடிப்படை செக்", "📅 Day-Based Checks", db)}</div>
       <div class="akm-grid2">${dayCards}</div>
-      <div class="akm-sec">🛣️ KM அடிப்படை சர்வீஸ்</div>
+      <div class="akm-sec">${mt("🛣️ KM அடிப்படை சர்வீஸ்", "🛣️ KM-Based Service", db)}</div>
       <div class="akm-grid2">${kmCards}</div>`;
   };
 
@@ -22619,45 +23407,146 @@ if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) {
     const dt = normalizeDate((document.getElementById("akm-dt") || {}).value || today());
     const km = parseFloat((document.getElementById("akm-km") || {}).value) || 0;
     const cost = parseFloat((document.getElementById("akm-cost") || {}).value) || 0;
-    const shop = ((document.getElementById("akm-shop") || {}).value || "").trim() || "மதுரை ஆட்டோ";
+    const shop = ((document.getElementById("akm-shop") || {}).value || "").trim() || mt("மதுரை ஆட்டோ", "Madurai Auto", db);
+    const subId = (document.getElementById("akm-subitem") || {}).value || "";
+    const subs = getSubs(key);
+    const subObj = subs.find(s => s.id === subId) || subs[0];
+    const subLabel = isEn(db) ? subObj.en : subObj.ta;
     const interval = Number((db.akDostIntervals || {})[key] || def.interval);
-    if (def.mode === "days") db.akDostMaint[key] = { lastDate: dt, nextDate: addDays(dt, interval) };
-    else db.akDostMaint[key] = { lastDate: dt, lastKm: km, nextKm: km > 0 ? km + interval : 0 };
-    const shortTitle = def.title.split("(")[0].split(":")[0].trim();
-    db.akMaintLogs.unshift({ id: uid("mt"), svcKey: key, date: dt, desc: shortTitle + (window._akMaintWar ? " (" + window._akMaintWar + ")" : ""), workshop: shop, odometer: km, cost, createdBy: creatorLabel() });
+    const prevRec = db.akDostMaint[key] || {};
+    const subItems = Object.assign({}, prevRec.subItems || {});
+    subItems[subObj.id] = { lastDate: dt, lastKm: km };
+    if (def.mode === "days") db.akDostMaint[key] = { ...prevRec, lastDate: dt, nextDate: addDays(dt, interval), subItems };
+    else db.akDostMaint[key] = { ...prevRec, lastDate: dt, lastKm: km, nextKm: km > 0 ? km + interval : 0, subItems };
+    const descTxt = subLabel + (window._akMaintWar ? " (" + window._akMaintWar + ")" : "");
+    db.akMaintLogs.unshift({ id: uid("mt"), svcKey: key, subItemId: subObj.id, subItemLabel: subLabel, date: dt, desc: descTxt, workshop: shop, odometer: km, cost, createdBy: creatorLabel() });
     window._akMaintWar = "";
-    logAct(db, "AK பராமரிப்பு சேமி", `${shortTitle} - ₹${cost}`);
-    saveDB(db); showToast("✅ பராமரிப்பு சேமிக்கப்பட்டது!"); renderAkMaintV2();
+    logAct(db, "AK பராமரிப்பு சேமி", `${subLabel} - ₹${cost}`);
+    saveDB(db); showToast(mt("✅ பராமரிப்பு சேமிக்கப்பட்டது!", "✅ Maintenance saved!", db)); renderAkMaintV2();
   };
   window.akMaintEditInterval = function (key) {
     const def = DOST_MAINT_DEFS.find(d => d.key === key); if (!def) return;
     const db = loadDB(); db.akDostIntervals = db.akDostIntervals || {};
     const cur = db.akDostIntervals[key] || def.interval;
-    const val = prompt(`புதிய நினைவூட்டல் இடைவெளி (${def.mode === "days" ? "நாட்கள்" : "KM"}):`, cur);
-    if (val && Number(val) > 0) { db.akDostIntervals[key] = Number(val); saveDB(db); showToast("🔔 நினைவூட்டல் மாற்றப்பட்டது!"); renderAkMaintV2(); }
+    const val = prompt(mt(`புதிய நினைவூட்டல் இடைவெளி (${def.mode === "days" ? "நாட்கள்" : "KM"}):`, `New reminder interval (${def.mode === "days" ? "Days" : "KM"}):`, db), cur);
+    if (val && Number(val) > 0) { db.akDostIntervals[key] = Number(val); saveDB(db); showToast(mt("🔔 நினைவூட்டல் மாற்றப்பட்டது!", "🔔 Reminder updated!", db)); renderAkMaintV2(); }
   };
   window.akMaintOpenAddNew = function () {
-    $("ddm-title").textContent = "➕ புதிய பராமரிப்பு சேர்";
-    $("ddm-body").innerHTML = `<div class="muted" style="margin-bottom:10px;">சர்வீஸ் வகையைத் தேர்ந்தெடுக்கவும்:</div>` + DOST_MAINT_DEFS.map(d => `<div class="list-card" style="padding:9px 11px;margin-bottom:6px;cursor:pointer;" onclick="closeModal('day-details-modal');window._akMaintDetailKey='${d.key}';renderAkMaintV2()"><b>${d.icon} ${esc(d.title)}</b></div>`).join("");
+    const db = loadDB();
+    $("ddm-title").textContent = mt("➕ புதிய பராமரிப்பு சேர்", "➕ Add New Service", db);
+    $("ddm-body").innerHTML = `<div class="muted" style="margin-bottom:10px;">${mt("சர்வீஸ் வகையைத் தேர்ந்தெடுக்கவும்:", "Select service category:", db)}</div>` + DOST_MAINT_DEFS.map(d => `<div class="list-card" style="padding:9px 11px;margin-bottom:6px;cursor:pointer;" onclick="closeModal('day-details-modal');window._akMaintDetailKey='${d.key}';renderAkMaintV2()"><b>${d.icon} ${esc(getTitle(d, db))}</b></div>`).join("");
     openModal("day-details-modal");
   };
   window.openDieselDetailModal = function (id) {
     const db = loadDB(), d = (db.akDieselLogs || []).find(x => String(x.id) === String(id));
     if (!d) return;
-    const mil = (d.kmRun > 0 && d.litres > 0) ? (d.kmRun / d.litres).toFixed(1) + " km/L" : "-";
+    const _rm = (d.kmRun > 0 && d.litres > 0) ? (d.kmRun / d.litres) : 0;
+    const mil = (_rm > 0 && _rm <= 35) ? _rm.toFixed(1) + " km/L" : "";
     $("ddm-title").textContent = "⛽ டீசல் விவரம்";
     $("ddm-body").innerHTML = `
       <div style="font-size:13.5px;line-height:1.8;margin-bottom:12px;">
         <div><b>தேதி:</b> ${fmtD(d.date)} ${d.time ? "• " + esc(d.time) : ""}</div>
-        <div><b>பங்க்:</b> ${esc(d.bunk || "-")}</div>
+        <div><b>பங்க் / இடம்:</b> ${esc(d.bunk || "-")}</div>
         <div><b>தொகை:</b> ₹${d.cost || 0} (${d.litres || 0} L)</div>
-        ${d.odometer ? `<div><b>Odometer:</b> ${d.odometer} KM${d.kmRun > 0 ? ` (+${d.kmRun} KM • <b>${mil}</b>)` : ""}</div>` : ""}
+        ${d.odometer ? `<div><b>Odometer:</b> ${d.odometer} KM${mil ? ` (+${d.kmRun} KM • <b>${mil}</b>)` : ""}</div>` : ""}
         ${d.linkedCustomerName ? `<div><b>இணைத்த டிரிப்:</b> 👤 ${esc(d.linkedCustomerName)}</div>` : ""}
       </div>
-      <div style="display:flex;gap:8px;">
+      <div style="display:flex;gap:8px;margin-bottom:8px;">
         <button type="button" class="btn btn-soft" style="flex:1;" onclick="closeModal('day-details-modal');openUniEdit('ak_diesel','${sid(d.id)}')">✏️ Edit</button>
+        <button type="button" class="btn btn-primary" style="flex:1;" onclick="openDieselToTripLinker('${sid(d.id)}')">🔗 ${d.linkedTripId ? "இணைப்பு மாற்று" : "டிரிப் / ஓன் யூஸ் இணை"}</button>
+      </div>
+      <div style="display:flex;gap:8px;">
+        ${d.linkedTripId ? `<button type="button" class="btn btn-soft" style="flex:1;" onclick="unlinkDieselLog('${sid(d.id)}')">🔓 இணைப்பு நீக்கு</button>` : ""}
         <button type="button" class="btn btn-red-soft" style="flex:1;" onclick="closeModal('day-details-modal');deleteDieselFill('${sid(d.id)}')">🗑️ Delete</button>
       </div>`;
+    openModal("day-details-modal");
+  };
+  window.unlinkDieselLog = function (dieselId) {
+    const db = loadDB(), d = (db.akDieselLogs || []).find(x => String(x.id) === String(dieselId));
+    if (!d) return;
+    if (d.linkedTripId) {
+      const tr = (db.akTrips || []).find(x => String(x.id) === String(d.linkedTripId));
+      if (tr) delete tr.linkedDieselId;
+    }
+    delete d.linkedTripId; delete d.linkedCustomerName;
+    try { localStorage.setItem('ak_trips', JSON.stringify(db.akTrips || [])); } catch (e) {}
+    saveDB(db); closeModal("day-details-modal");
+    if (typeof renderDieselFillList === "function") renderDieselFillList();
+    showToast("🔓 இணைப்பு நீக்கப்பட்டது!");
+  };
+  window.openDieselToTripLinker = function (dieselId) {
+    const db = loadDB(), d = (db.akDieselLogs || []).find(x => String(x.id) === String(dieselId));
+    if (!d) return;
+    const dDate = normalizeDate(d.date || "");
+    const trips = (typeof getAkTrips === "function" ? getAkTrips() : (db.akTrips || [])).slice().sort((a, b) => {
+      const am = normalizeDate(a.date) === dDate ? 1 : 0, bm = normalizeDate(b.date) === dDate ? 1 : 0;
+      if (am !== bm) return bm - am;
+      return (b.date || "").localeCompare(a.date || "");
+    }).slice(0, 20);
+    $("ddm-title").textContent = "🔗 டிரிப் / ஓன் யூஸ் இணை";
+    $("ddm-body").innerHTML = `
+      <div class="muted" style="margin-bottom:8px;">⛽ <b>${esc(d.bunk || "பங்க்")}</b> • ₹${d.cost || 0} (${fmtD(d.date)})</div>
+      <button type="button" class="btn btn-soft btn-full" style="margin-bottom:10px;border:1px solid #fed7aa;background:#fff7ed;color:#9a3412;" onclick="markDieselOwnUse('${sid(d.id)}')">🏠 ஓன் யூஸ் / லோக்கல் டீசலாக குறி</button>
+      ${trips.map(t => `<div class="list-card" style="padding:9px 11px;margin-bottom:6px;cursor:pointer;" onclick="linkDieselWithTrip('${sid(d.id)}','${sid(t.id)}')">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <b>${t.payMethod === "Own Use" || t.tripCategory === "own" ? "🏠 " : "👤 "}${esc(t.customerName || "கஸ்டமர்")}</b>
+          <span class="badge ${normalizeDate(t.date) === dDate ? "badge-green" : "badge-blue"}">${fmtD(t.date)}</span>
+        </div>
+        <div class="muted" style="font-size:11.5px;margin-top:2px;">${esc(tripRouteText(t))}${t.dieselCost ? " • டீசல்: ₹" + t.dieselCost : ""}</div>
+      </div>`).join("") || `<div class="muted">டிரிப் எதுவும் இல்லை.</div>`}`;
+    openModal("day-details-modal");
+  };
+  window.markDieselOwnUse = function (dieselId) {
+    const db = loadDB(), d = (db.akDieselLogs || []).find(x => String(x.id) === String(dieselId));
+    if (!d) return;
+    d.linkedTripId = "OWN_LOCAL";
+    d.linkedCustomerName = "🏠 ஓன் யூஸ் / லோக்கல்";
+    saveDB(db); closeModal("day-details-modal");
+    if (typeof renderDieselFillList === "function") renderDieselFillList();
+    showToast("🏠 ஓன் யூஸ் / லோக்கல் டீசலாக சேமிக்கப்பட்டது!");
+  };
+  window.linkDieselWithTrip = function (dieselId, tripId) {
+    const db = loadDB();
+    db.akDieselLogs = db.akDieselLogs || [];
+    db.akTrips = typeof getAkTrips === "function" ? getAkTrips() : (db.akTrips || []);
+    const d = db.akDieselLogs.find(x => String(x.id) === String(dieselId));
+    const t = db.akTrips.find(x => String(x.id) === String(tripId));
+    if (!d || !t) return;
+    db.akDieselLogs.forEach(x => { if (String(x.linkedTripId || "") === String(t.id) && String(x.id) !== String(d.id)) { delete x.linkedTripId; delete x.linkedCustomerName; } });
+    d.linkedTripId = t.id;
+    d.linkedCustomerName = (t.customerName || "") + (t.date ? " (" + fmtD(t.date) + ")" : "");
+    t.linkedDieselId = d.id;
+    t.dieselBunk = d.bunk || t.dieselBunk || "";
+    if (!t.dieselCost && d.cost > 0) t.dieselCost = d.cost;
+    try { localStorage.setItem('ak_trips', JSON.stringify(db.akTrips)); } catch (e) {}
+    saveDB(db); closeModal("day-details-modal");
+    if (typeof renderDieselFillList === "function") renderDieselFillList();
+    if (typeof renderTrips === "function" && (typeof akSubTab !== "undefined" ? akSubTab : window._akActiveTab) === "diesel") renderTrips($("app-view"));
+    showToast("✅ டீசல் மற்றும் டிரிப் இணைக்கப்பட்டது!");
+  };
+  window.openTripDieselActionModal = function (tripId) {
+    const db = loadDB(), t = (typeof getAkTrips === "function" ? getAkTrips() : (db.akTrips || [])).find(x => String(x.id) === String(tripId));
+    if (!t) return;
+    const tDate = normalizeDate(t.date || "");
+    const unlinked = (db.akDieselLogs || []).filter(d => !d.linkedTripId).slice().sort((a, b) => {
+      const am = normalizeDate(a.date) === tDate ? 1 : 0, bm = normalizeDate(b.date) === tDate ? 1 : 0;
+      if (am !== bm) return bm - am;
+      return (b.date || "").localeCompare(a.date || "");
+    }).slice(0, 10);
+    $("ddm-title").textContent = "⛽ டிரிப் டீசல் — " + (t.customerName || "");
+    $("ddm-body").innerHTML = `
+      <div class="muted" style="margin-bottom:10px;">📅 ${fmtD(t.date)} • ${esc(tripRouteText(t))} • <b>₹${t.dieselCost || 0}</b></div>
+      <div style="display:flex;gap:8px;margin-bottom:12px;">
+        <button type="button" class="btn btn-primary" style="flex:1;" onclick="closeModal('day-details-modal');openUniEdit('trip_diesel','${sid(t.id)}')">✏️ பங்க் / லிட்டர் சேர்</button>
+        <button type="button" class="btn btn-soft" style="flex:1;" onclick="closeModal('day-details-modal');openAkTripDetailModal(${t.id})">👁️ டிரிப் பார்</button>
+      </div>
+      ${unlinked.length ? `<div style="font-weight:800;font-size:12.5px;margin-bottom:6px;padding-top:8px;border-top:1px dashed var(--border-light);">🔗 ஏற்கனவே உள்ள பங்க் பதிவோடு இணை (1-Tap Merge):</div>` + unlinked.map(d => `
+        <div class="list-card" style="padding:9px 11px;margin-bottom:6px;cursor:pointer;" onclick="linkDieselWithTrip('${sid(d.id)}','${sid(t.id)}')">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <b>⛽ ${esc(d.bunk || "பங்க்")} (${fmtD(d.date)})</b>
+            <span class="badge badge-green">₹${d.cost || 0}${d.litres ? " • " + d.litres + "L" : ""}</span>
+          </div>
+        </div>`).join("") : ""}`;
     openModal("day-details-modal");
   };
   window.akMaintOpenAllLogs = function () {

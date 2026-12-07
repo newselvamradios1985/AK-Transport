@@ -2572,7 +2572,7 @@ body.dark .ak-dost-svc-card { background: rgba(30,41,59,0.88); border-color: rgb
         </div>
       </div>
     </section>
-    <script>try{var _s=JSON.parse(localStorage.getItem("NSR_SESSION_V1")||"null");if(_s&&_s.sessionToken&&_s.expiresAt>Date.now()){document.getElementById("login-screen").classList.add("hidden");}}catch(e){}</script>
+    <script>try{var _s=JSON.parse(localStorage.getItem("AK_SESSION_V1")||"null");if(_s&&_s.sessionToken&&_s.expiresAt>Date.now()){document.getElementById("login-screen").classList.add("hidden");}}catch(e){}</script>
     <!-- ==================== MAIN APP SHELL ==================== -->
     <div id="app-shell" class="app-shell hidden">
       <header class="app-header">
@@ -2999,8 +2999,8 @@ const DEFAULT_ADMIN_PASS = "";
 const DB_KEY = "NSR_SECURE_CLOUD_DB_V21";
 const OLD_DB_KEY = "NSR_SECURE_CLOUD_DB_V20";
 const LOCK_KEY = "NSR_LOGIN_LOCK_V23";
-const SESSION_KEY = "NSR_SESSION_V1";
-const PREF_KEY = "NSR_PREFS_V1";
+const SESSION_KEY = "AK_SESSION_V1";
+const PREF_KEY = "AK_PREFS_V1";
 const BACKUP_KEY = "NSR_AUTO_BACKUPS_V1";
 const REM_KEY = "NSR_REMINDED_V1";
 const HARDCODED_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx7aAPW2i4T_nw7_H_urA49kOT3ELKuwT37VsNY6fF5QJ_KDEihC0xd_iDxKWaNF9SirQ/exec";
@@ -5420,6 +5420,11 @@ let exitArmed = false, exitTimer = null;
 function atAppHome() { return currentRoute === "transport" && akSubTab === "menu" && !anyOverlayOpen(); }
 window.goBack = function () {
     if (closeTopOverlay()) return;
+    if (currentRoute === "settings" && window._akSetSection) {
+        window._akSetSection = null;
+        renderSettingsPage($("app-view"));
+        return;
+    }
     if (currentRoute === "transport" && akSubTab !== "menu") {
         if (history.state && history.state.route === "transport" && history.state.akSubTab === akSubTab) { history.back(); return; }
         akSubTab = "menu";
@@ -6113,7 +6118,23 @@ window.akApplyDisplayAndLockPrefs = function () {
 
         let dyn = document.getElementById("ak-display-dyn-css");
         if (!dyn) { dyn = document.createElement("style"); dyn.id = "ak-display-dyn-css"; document.head.appendChild(dyn); }
+        const fontMap = {
+            noto: "'Noto Sans Tamil', system-ui, sans-serif",
+            mukta: "'Mukta Malar', 'Noto Sans Tamil', sans-serif",
+            poppins: "'Poppins', 'Noto Sans Tamil', sans-serif",
+            space: "'Space Grotesk', 'Noto Sans Tamil', sans-serif",
+            rounded: "'Nunito', 'Noto Sans Tamil', sans-serif",
+            serif: "'Noto Serif Tamil', Georgia, serif"
+        };
+        const colMap = {
+            lavender: ["#7c3aed", "#5b21b6", "#f5f3ff"],
+            mango: ["#d97706", "#b45309", "#fffbeb"],
+            forest: ["#059669", "#065f46", "#ecfdf5"]
+        };
         let css = `
+            input[type="range"] { accent-color: var(--primary); }
+            ${t.font && fontMap[t.font] ? `body, #app-view, #app-view * { font-family: ${fontMap[t.font]} !important; }` : ""}
+            ${t.color && colMap[t.color] ? `:root { --primary: ${colMap[t.color][0]}; --primary-deep: ${colMap[t.color][1]}; --bg-soft: ${colMap[t.color][2]}; }` : ""}
             #app-view { zoom: ${dsZoom}; }
             ${fontPct !== 100 ? `#app-view .card, #app-view .list-card, #app-view .menu-title, #app-view .muted, #app-view .form-label, #app-view .form-input, #app-view .btn { font-size: calc(1em * ${fontMul.toFixed(2)}) !important; }` : ""}
             ${fw !== 0 ? `#app-view, #app-view * { letter-spacing: ${lsPx} !important; }` : ""}
@@ -6162,6 +6183,13 @@ if (typeof document !== "undefined") {
 }
 
 window.akSaveSettingsField = function (updates, toastMsg) {
+    if (typeof isAdmin === "function" && !isAdmin()) {
+        const safeKeys = ["akProfileName","akAdminPhoto","akDisplaySize","akFontWidth","akDynamicFx","akNotifPrefs","lang"];
+        const clean = {};
+        Object.keys(updates || {}).forEach(k => { if (safeKeys.includes(k)) clean[k] = updates[k]; });
+        if (!Object.keys(clean).length) return showToast("🔒 Admin அனுமதி மட்டும்!");
+        updates = clean;
+    }
     const db = loadDB(); db.settings = db.settings || {};
     Object.assign(db.settings, updates);
     db.settings.settingsUpdatedAt = Date.now();
@@ -6200,8 +6228,8 @@ window.akUploadAppLogo = function (input) {
             c.width = Math.round(img.width * sc); c.height = Math.round(img.height * sc);
             c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
             const webp = c.toDataURL("image/webp", 0.82);
-            try { localStorage.setItem("NSR_LOGO_V1", webp); } catch (e) {}
-            window.akSaveSettingsField({ customLogo: webp }, "✅ Invoice Logo saved!");
+            try { localStorage.setItem("AK_LOGO_V1", webp); } catch (e) {}
+            window.akSaveSettingsField({ akLogo: webp }, "✅ AK Logo saved!");
             if (typeof refreshLogoUI === "function") refreshLogoUI();
             renderSettingsPage($("app-view"));
         };
@@ -6213,7 +6241,7 @@ window.akUploadAppLogo = function (input) {
 window.akCalcStorageBreakdown = function (db) {
     const kb = (v) => Math.round((new Blob([JSON.stringify(v || {})]).size) / 1024 * 10) / 10;
     const st = db.settings || {};
-    const photoBytes = new Blob([JSON.stringify({ a: st.akAdminPhoto || "", b: st.akLockPhoto || "", c: st.customLogo || "", d: st.akCustomerPhotos || {}, e: localStorage.getItem("nsr_icon_overrides") || "" })]).size;
+    const photoBytes = new Blob([JSON.stringify({ a: st.akAdminPhoto || "", b: st.akLockPhoto || "", c: st.customLogo || "", d: st.akCustomerPhotos || {}, e: localStorage.getItem("ak_icon_overrides") || "" })]).size;
     const linksSettings = { upiId: st.upiId, akUpiId: st.akUpiId, gpayPhone: st.gpayPhone, akGpayPhone: st.akGpayPhone, mapsUrl: st.mapsUrl, custUrl: st.custUrl, instaUrl: st.instaUrl, savedBunks: st.savedBunks, savedPlaces: st.savedPlaces, customMenus: st.customMenus, akRegulars: st.akRegulars };
     const rows = [
         { icon: "🚚", ta: "டிரிப் பதிவுகள் (Trips)", en: "Trips Data", kb: kb(db.akTrips || []) },
@@ -6231,6 +6259,7 @@ window.akCalcStorageBreakdown = function (db) {
 };
 
 window.akApplyJsonPatch = function () {
+    if (typeof isAdmin === "function" && !isAdmin()) return showToast("🔒 Admin அனுமதி மட்டும்!");
     const raw = (document.getElementById("ak-sys-json") || {}).value || "";
     if (!raw.trim()) return showToast("⚠️ JSON கோடை உள்ளிடவும்!");
     try {
@@ -6246,8 +6275,9 @@ window.akApplyJsonPatch = function () {
 };
 
 window.akApplyCssPatch = function () {
+    if (typeof isAdmin === "function" && !isAdmin()) return showToast("🔒 Admin அனுமதி மட்டும்!");
     const css = (document.getElementById("ak-sys-css") || {}).value || "";
-    safeStorageSet("nsr_dev_css", css);
+    safeStorageSet("ak_dev_css", css);
     if (typeof applyDevCustomCss === "function") applyDevCustomCss();
     else {
         let el = document.getElementById("ak-sys-custom-css");
@@ -6300,7 +6330,7 @@ window.renderSettingsPage = function renderSettingsPage(el) {
     const trashCnt = (db.trash || []).filter(t => t && t.label && (typeof AK_TRASH_TYPES !== "undefined" ? AK_TRASH_TYPES.includes(t.type) : false)).length;
     const syncTime = $("last-sync-time") ? $("last-sync-time").textContent : "Live";
     const photo = st.akAdminPhoto || (function(){ try { return localStorage.getItem("AK_ADMIN_PHOTO_V1") || ""; } catch(e){ return ""; } })();
-    const uname = (st.profileName && st.profileName.trim()) ? st.profileName.trim() : ((typeof currentUserName !== "undefined" && currentUserName) ? currentUserName : "Arunkumar");
+    const uname = (st.akProfileName && st.akProfileName.trim()) ? st.akProfileName.trim() : ((typeof currentUserName !== "undefined" && currentUserName) ? currentUserName : "Arunkumar");
     const sec = window._akSetSection;
 
     const acc = (id, title, body, defOpen = false) => {
@@ -6314,8 +6344,10 @@ window.renderSettingsPage = function renderSettingsPage(el) {
         </div>`;
     };
 
+    const adm = typeof isAdmin === "function" ? isAdmin() : true;
+    if (!adm && sec && !["account","notif","display","about"].includes(sec)) window._akSetSection = null;
     if (!sec) {
-        const cats = [
+        const allCats = [
             { id: "account", ico: "👤", bg: "#dbeafe", col: "#1d4ed8", title: T("1. அக்கவுண்ட் & வண்டி விவரம்", "1. Account & Vehicle Details"), sub: `${uname} • ${vDocs.vehicleNo || "TN63BH0639"} • UPI & Maps Link` },
             { id: "notif", ico: "🔔", bg: "#fef3c7", col: "#b45309", title: T("2. நோட்டிபிகேஷன்", "2. Notifications & Status"), sub: T("மெயின்டனன்ஸ், ஆவணங்கள் & பில் ஸ்டேட்டஸ்", "Maintenance, Docs & Bill Status Alerts") },
             { id: "display", ico: "🎨", bg: "#ede9fe", col: "#6d28d9", title: T("3. டிஸ்ப்ளே (Display)", "3. Display & Font"), sub: T("Light/Dark, தமிழ்/EN, Font Size/Width, 4 Display Sizes", "Light/Dark, Language, Font Size/Width, Display Size") },
@@ -6326,6 +6358,7 @@ window.renderSettingsPage = function renderSettingsPage(el) {
             { id: "update", ico: "🚀", bg: "#fce7f3", col: "#be185d", title: T("8. சிஸ்டம் அப்டேட்", "8. System Update (CSS / JSON)"), sub: T("CSS / JSON Paste Update & Reset", "Paste CSS / JSON Update & Reset") },
             { id: "about", ico: "ℹ️", bg: "#f1f5f9", col: "#334155", title: T("9. அபௌட் அப்ளிகேஷன்", "9. About Application"), sub: T("App Icon, Process, Cloud & Linked Services", "App Icon, Process, Cloud & Linked Services") }
         ];
+        const cats = adm ? allCats : allCats.filter(c => ["account","notif","display","about"].includes(c.id));
         el.innerHTML = `<div class="notranslate" style="padding-top:8px;">
           <div class="card" style="padding:12px;margin-bottom:10px;display:flex;align-items:center;gap:12px;cursor:pointer;" onclick="window._akSetSection='account';renderSettingsPage()">
             <div style="width:52px;height:52px;border-radius:50%;overflow:hidden;background:linear-gradient(135deg,#1d4ed8,#0ea5e9);color:#fff;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:900;flex-shrink:0;">
@@ -6356,6 +6389,21 @@ window.renderSettingsPage = function renderSettingsPage(el) {
     const endWrap = `</div>`;
 
     if (sec === "account") {
+        if (!adm) {
+            el.innerHTML = `${backBar}
+            ${acc("acc_prof", T("👤 என் ப்ரொஃபைல்", "👤 My Profile"), `
+              <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px;">
+                <div style="width:56px;height:56px;border-radius:50%;overflow:hidden;background:#1e40af;color:#fff;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:900;flex-shrink:0;">
+                  ${photo ? `<img src="${photo}" style="width:100%;height:100%;object-fit:cover;">` : esc(uname.charAt(0).toUpperCase())}
+                </div>
+                <button type="button" class="btn btn-primary btn-sm" onclick="if(typeof akEditAdminPhoto==='function')akEditAdminPhoto()">📷 ${T("Profile Photo மாற்று", "Change Profile Photo")}</button>
+              </div>
+              <div class="form-group"><label class="form-label">${T("பெயர்", "Display Name")}</label><input id="set-acc-name" class="form-input" value="${esc(uname)}"></div>
+              <button type="button" class="btn btn-primary btn-full btn-sm" onclick="akSaveSettingsField({akProfileName:$('set-acc-name').value.trim()}, '✅ Profile saved!')">💾 ${T("சேமி", "Save")}</button>
+            `, true)}
+            ${endWrap}`;
+            return;
+        }
         el.innerHTML = `${backBar}
         ${acc("acc_prof", T("👤 ப்ரொஃபைல் & UPI ID", "👤 Profile & UPI ID"), `
           <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px;">
@@ -6373,7 +6421,7 @@ window.renderSettingsPage = function renderSettingsPage(el) {
           <button type="button" class="btn btn-primary btn-full btn-sm" onclick="
             const nm=$('set-acc-name').value.trim();
             const db0=loadDB(); db0.akVehicleDocs=Object.assign(getVehicleDocs(),{vehicleNo:$('set-acc-veh').value.trim()||'TN63BH0639'}); saveDB(db0);
-            akSaveSettingsField({profileName:nm,akGpayPhone:$('set-acc-phone').value.trim(),shopPhone:$('set-acc-phone').value.trim(),akUpiId:$('set-acc-upi').value.trim(),upiId:$('set-acc-upi').value.trim()}, '✅ Profile & UPI ID saved!');
+            akSaveSettingsField({akProfileName:nm,akGpayPhone:$('set-acc-phone').value.trim(),shopPhone:$('set-acc-phone').value.trim(),akUpiId:$('set-acc-upi').value.trim(),upiId:$('set-acc-upi').value.trim()}, '✅ Profile & UPI ID saved!');
           ">💾 ${T("சேமி", "Save")}</button>
         `, true)}
         ${acc("acc_docs", T("📄 FC / Insurance / Pollution தேதிகள்", "📄 FC / Insurance / Pollution Dates"), `
@@ -6585,7 +6633,7 @@ window.renderSettingsPage = function renderSettingsPage(el) {
     }
 
     if (sec === "update") {
-        const curCss = (function(){ try { return localStorage.getItem("nsr_dev_css") || ""; } catch(e){ return ""; } })();
+        const curCss = (function(){ try { return localStorage.getItem("ak_dev_css") || ""; } catch(e){ return ""; } })();
         el.innerHTML = `${backBar}
         ${acc("up_css", T("🎨 Custom CSS அப்டேட்", "🎨 Custom CSS Update"), `
           <textarea id="ak-sys-css" class="form-input" rows="4" placeholder="/* CSS code here */">${esc(curCss)}</textarea>
@@ -6604,7 +6652,7 @@ window.renderSettingsPage = function renderSettingsPage(el) {
 
     if (sec === "about") {
         const sb = window.akCalcStorageBreakdown(db);
-        const appIco = st.customLogo || st.akAdminPhoto || "icon-192.png";
+        const appIco = st.akLogo || st.akAdminPhoto || "icon-192.png";
         const cfgUrl = typeof getCloudCfg === "function" ? getCloudCfg().url : "";
         const cloudOk = cfgUrl && !cfgUrl.includes("000000");
         el.innerHTML = `${backBar}
@@ -7128,14 +7176,14 @@ window.toggleAdm1Size = function () {
 try { if (localStorage.getItem("nsr_adm1_size") === "s") document.body.classList.add("adm1-size-s"); } catch (e) {}
 
 window._adm1SbOpen = (function () {
-    try { return localStorage.getItem("nsr_adm1_sb_open") === "1"; } catch (e) { return false; }
+    try { return localStorage.getItem("ak_adm1_sb_open") === "1"; } catch (e) { return false; }
 })();
 function getSavedNsrViewMode() {
     try {
         const db = typeof loadDB === "function" ? loadDB() : null;
         if (db && db.settings && db.settings.nsrViewMode) return db.settings.nsrViewMode;
     } catch (e) {}
-    try { return localStorage.getItem("nsr_view_mode") || "auto"; } catch (e) { return "auto"; }
+    try { return localStorage.getItem("ak_view_mode") || "auto"; } catch (e) { return "auto"; }
 }
 window._nsrViewMode = getSavedNsrViewMode();
 function applyNsrViewMode() {
@@ -7156,7 +7204,7 @@ window.cycleNsrViewMode = function () {
     const order = ["auto", "lg", "sm", "list"];
     const cur = window._nsrViewMode || getSavedNsrViewMode() || "auto";
     window._nsrViewMode = order[(order.indexOf(cur) + 1) % order.length];
-    safeStorageSet("nsr_view_mode", window._nsrViewMode);
+    safeStorageSet("ak_view_mode", window._nsrViewMode);
     try {
         const db = loadDB();
         db.settings = db.settings || {};
@@ -7177,15 +7225,15 @@ window.closeAdm1SidebarWithPush = function () {
     }
     setTimeout(() => {
         window._adm1SbOpen = false;
-        safeStorageSet("nsr_adm1_sb_open", "0");
+        safeStorageSet("ak_adm1_sb_open", "0");
         renderDashboard($("app-view"));
     }, 380);
 };
 
 window.toggleAdm1Sidebar = function () {
     window._adm1SbOpen = !window._adm1SbOpen;
-    if (typeof safeStorageSet === "function") safeStorageSet("nsr_adm1_sb_open", window._adm1SbOpen ? "1" : "0");
-    else try { localStorage.setItem("nsr_adm1_sb_open", window._adm1SbOpen ? "1" : "0"); } catch (e) {}
+    if (typeof safeStorageSet === "function") safeStorageSet("ak_adm1_sb_open", window._adm1SbOpen ? "1" : "0");
+    else try { localStorage.setItem("ak_adm1_sb_open", window._adm1SbOpen ? "1" : "0"); } catch (e) {}
     renderDashboard($("app-view"));
 };
 
@@ -7195,7 +7243,7 @@ const ADM1_DEFAULT_SIDE = ["transport", "purchases", "reports", "repairing", "ac
 function getAdm1Layout() {
     const allKeys = ADM1_DEFAULT_MAIN.concat(ADM1_DEFAULT_SIDE);
     try {
-        const raw = JSON.parse(localStorage.getItem("nsr_adm1_layout") || "null");
+        const raw = JSON.parse(localStorage.getItem("ak_adm1_layout") || "null");
         if (raw && Array.isArray(raw.main) && Array.isArray(raw.side)) {
             const seen = new Set();
             const main = raw.main.filter(k => allKeys.includes(k) && !seen.has(k) && seen.add(k));
@@ -7207,7 +7255,7 @@ function getAdm1Layout() {
     return { main: ADM1_DEFAULT_MAIN.slice(), side: ADM1_DEFAULT_SIDE.slice() };
 }
 function saveAdm1Layout(lay) {
-    safeStorageSet("nsr_adm1_layout", JSON.stringify(lay));
+    safeStorageSet("ak_adm1_layout", JSON.stringify(lay));
 }
 function getAdm1MenuCatalog(db, nt, evCnt) {
     const cm = (db && db.settings && db.settings.customMenus) ? db.settings.customMenus : {};
@@ -7260,7 +7308,7 @@ window.adm1ShiftMenuItem = function (key, zone, dir) {
 };
 window.adm1ResetLayout = function () {
     if (!ask("மெனு இடங்களை பழையபடி மீட்டெடுக்கவா?")) return;
-    try { localStorage.removeItem("nsr_adm1_layout"); } catch (e) {}
+    try { localStorage.removeItem("ak_adm1_layout"); } catch (e) {}
     openAdm1LayoutModal();
     renderDashboard($("app-view"));
 };
@@ -8275,7 +8323,7 @@ const NSR_ICONS = {
 // nsrIcon("serial-50", 32) -> SVG string you can put inside innerHTML
 window.nsrIcon = (id, size = 24) => {
   try {
-    const ovMap = JSON.parse(localStorage.getItem("nsr_icon_overrides") || "{}");
+    const ovMap = JSON.parse(localStorage.getItem("ak_icon_overrides") || "{}");
     const ov = ovMap["svg_" + id];
     if (ov) {
       if (ov.startsWith("data:")) return `<img src="${ov}" alt="${id}" style="width:${size}px;height:${size}px;object-fit:contain;vertical-align:middle;border-radius:3px;">`;
@@ -12270,7 +12318,7 @@ window.delEvent = function (id) {
 /* ===== NSR Member Dashboard ===== */
 function nsrGetTheme() {
     let t = {};
-    try { t = JSON.parse(localStorage.getItem("nsr_member_theme") || "{}") || {}; } catch (e) {}
+    try { t = JSON.parse(localStorage.getItem("ak_member_theme") || "{}") || {}; } catch (e) {}
     return { style: t.style === "simple" ? "simple" : "glow", color: ["lavender", "mango", "forest"].includes(t.color) || nsrCustomThemes().some(c => c.id === t.color) ? t.color : "original", anim: t.anim === "off" ? "off" : "on" };
 }
 function nsrThemeClass() {
@@ -12281,7 +12329,7 @@ function nsrCustomThemes() {
     try {
         const db = loadDB();
         const cloudList = (db && db.settings && Array.isArray(db.settings.customThemes) && db.settings.customThemes.length) ? db.settings.customThemes : null;
-        const list = cloudList || JSON.parse(localStorage.getItem("nsr_custom_themes") || "[]");
+        const list = cloudList || JSON.parse(localStorage.getItem("ak_custom_themes") || "[]");
         return list.filter(c => /^custom\d+$/.test(c.id) && ((Array.isArray(c.colors) && c.colors.length >= 1) || (c.rawCss && String(c.rawCss).trim())));
     } catch (e) { return []; }
 }
@@ -12327,7 +12375,7 @@ window.nsrAddTheme = function (cssText, name, editId) {
         list.push(entry);
     }
     try {
-        localStorage.setItem("nsr_custom_themes", JSON.stringify(list));
+        localStorage.setItem("ak_custom_themes", JSON.stringify(list));
         const dbT = loadDB(); dbT.settings = dbT.settings || {}; dbT.settings.customThemes = list; saveDB(dbT);
     } catch (e) { return showToast("⚠️ இந்த போனில் சேமிக்க இடம் இல்லை!"); }
     window._thEditId = "";
@@ -12354,7 +12402,7 @@ window.nsrDeleteTheme = function () {
     const t = nsrGetTheme();
     if (!t.color.startsWith("custom") || !ask("இந்த theme-ஐ நீக்கவா?")) return;
     const remT = nsrCustomThemes().filter(c => c.id !== t.color);
-    safeStorageSet("nsr_custom_themes", JSON.stringify(remT));
+    safeStorageSet("ak_custom_themes", JSON.stringify(remT));
     const dbT = loadDB(); dbT.settings = dbT.settings || {}; dbT.settings.customThemes = remT; saveDB(dbT);
     window._thEditId = "";
     nsrSetTheme("color", "original");
@@ -12592,10 +12640,10 @@ const NSR_ICON_CATALOG = [
     { key: "operators", label: "குழு & பேட்டா (Team & Batta)", def: "👑" }
 ];
 function getIconOverrides() {
-    try { return JSON.parse(localStorage.getItem("nsr_icon_overrides") || "{}"); } catch (e) { return {}; }
+    try { return JSON.parse(localStorage.getItem("ak_icon_overrides") || "{}"); } catch (e) { return {}; }
 }
 function saveIconOverrides(map) {
-    safeStorageSet("nsr_icon_overrides", JSON.stringify(map || {}));
+    safeStorageSet("ak_icon_overrides", JSON.stringify(map || {}));
 }
 function applyIconOverridesToDOM() {
     const ov = getIconOverrides();
@@ -12817,16 +12865,16 @@ window.getDevCssList = function () {
     try {
         const db = loadDB();
         if (db && db.settings && Array.isArray(db.settings.devCssList) && db.settings.devCssList.length) return db.settings.devCssList;
-        const arr = JSON.parse(localStorage.getItem("nsr_dev_css_list") || "[]");
+        const arr = JSON.parse(localStorage.getItem("ak_dev_css_list") || "[]");
         if (Array.isArray(arr) && arr.length) return arr;
-        const legacy = (db && db.settings && db.settings.devCss) || localStorage.getItem("nsr_dev_css") || "";
+        const legacy = (db && db.settings && db.settings.devCss) || localStorage.getItem("ak_dev_css") || "";
         return legacy.trim() ? [{ id: "css_legacy", name: "Default CSS", code: legacy, enabled: true }] : [];
     } catch (e) { return []; }
 };
 window.saveDevCssList = function (list) {
     try {
         const clean = Array.isArray(list) ? list : [];
-        safeStorageSet("nsr_dev_css_list", JSON.stringify(clean));
+        safeStorageSet("ak_dev_css_list", JSON.stringify(clean));
         const db = loadDB(); db.settings = db.settings || {}; db.settings.devCssList = clean; saveDB(db);
         applyDevCustomCss();
     } catch (e) {}
@@ -12835,16 +12883,16 @@ window.getDevJsList = function () {
     try {
         const db = loadDB();
         if (db && db.settings && Array.isArray(db.settings.devJsList) && db.settings.devJsList.length) return db.settings.devJsList;
-        const arr = JSON.parse(localStorage.getItem("nsr_dev_js_list") || "[]");
+        const arr = JSON.parse(localStorage.getItem("ak_dev_js_list") || "[]");
         if (Array.isArray(arr) && arr.length) return arr;
-        const legacy = localStorage.getItem("nsr_dev_js") || "";
+        const legacy = localStorage.getItem("ak_dev_js") || "";
         return legacy.trim() ? [{ id: "js_legacy", name: "Legacy JS Patch", code: legacy, enabled: true }] : [];
     } catch (e) { return []; }
 };
 window.saveDevJsList = function (list) {
     try {
         const clean = Array.isArray(list) ? list : [];
-        safeStorageSet("nsr_dev_js_list", JSON.stringify(clean));
+        safeStorageSet("ak_dev_js_list", JSON.stringify(clean));
         const db = loadDB(); db.settings = db.settings || {}; db.settings.devJsList = clean; saveDB(db);
     } catch (e) {}
 };
@@ -12965,8 +13013,8 @@ window.devExportFullHtml = function () {
 
         const jsAll = getDevJsList().filter(x => x && x.enabled && x.code).map(x => `/* ${x.name} */\ntry{ ${x.code} }catch(e){console.warn(e);}`).join("\n");
         const seedData = {
-            nsr_dev_css_list: getDevCssList(),
-            nsr_dev_js_list: getDevJsList(),
+            ak_dev_css_list: getDevCssList(),
+            ak_dev_js_list: getDevJsList(),
             nsr_kutty_custom_actions: typeof getKuttyCustomActions === "function" ? getKuttyCustomActions() : [],
             nsr_kutty_pose_configs: pCfg,
             nsr_custom_svg_lib: typeof getCustomSvgLibrary === "function" ? getCustomSvgLibrary() : []
@@ -12996,7 +13044,7 @@ window.devSaveNoticeOnly = function () {
     saveDB(db);
     showToast("✅ Notice Banner சேமிக்கப்பட்டது!");
 };
-function applyDevCustomCss() {
+window.applyDevCustomCss = function applyDevCustomCss() {
     try {
         const cssList = typeof window.getDevCssList === "function" ? window.getDevCssList() : [];
         const css = cssList.filter(x => x && x.enabled && x.code).map(x => x.code).join("\n");
@@ -13026,7 +13074,7 @@ window.devSaveAndRunJs = function () {
     const js = ($("dev-js-inp")?.value || "").trim();
     try {
         if (js) new Function(js)();
-        safeStorageSet("nsr_dev_js", js);
+        safeStorageSet("ak_dev_js", js);
         showToast("⚡ Live JS Patch சேமிக்கப்பட்டு இயக்கப்பட்டது!");
     } catch (e) {
         showToast("❌ JS பிழை: " + e.message);
@@ -13034,7 +13082,7 @@ window.devSaveAndRunJs = function () {
 };
 window.devClearJs = function () {
     if (!isAdmin() || !ask("Live JS Patch-ஐ நீக்கவா?")) return;
-    try { localStorage.removeItem("nsr_dev_js"); } catch (e) {}
+    try { localStorage.removeItem("ak_dev_js"); } catch (e) {}
     if ($("dev-js-inp")) $("dev-js-inp").value = "";
     showToast("🗑️ Live JS Patch நீக்கப்பட்டது!");
 };
@@ -13068,10 +13116,10 @@ window.applyDevLiveJson = function () {
         if (cfg.customMenus) db.settings.customMenus = cfg.customMenus;
         if (typeof cfg.devNotice === "string") db.settings.devNotice = cfg.devNotice;
         saveDB(db);
-        if (cfg.customThemes) safeStorageSet("nsr_custom_themes", JSON.stringify(cfg.customThemes));
-        if (cfg.memberTheme) safeStorageSet("nsr_member_theme", JSON.stringify(cfg.memberTheme));
-        if (cfg.iconOverrides) safeStorageSet("nsr_icon_overrides", JSON.stringify(cfg.iconOverrides));
-        if (cfg.adm1Layout) safeStorageSet("nsr_adm1_layout", JSON.stringify(cfg.adm1Layout));
+        if (cfg.customThemes) safeStorageSet("ak_custom_themes", JSON.stringify(cfg.customThemes));
+        if (cfg.memberTheme) safeStorageSet("ak_member_theme", JSON.stringify(cfg.memberTheme));
+        if (cfg.iconOverrides) safeStorageSet("ak_icon_overrides", JSON.stringify(cfg.iconOverrides));
+        if (cfg.adm1Layout) safeStorageSet("ak_adm1_layout", JSON.stringify(cfg.adm1Layout));
         if (typeof nsrApplyAppTheme === "function") nsrApplyAppTheme();
         closeModal("day-details-modal");
         showToast("✅ Live JSON மாற்றங்கள் சேமிக்கப்பட்டன!");
@@ -13090,7 +13138,7 @@ window.devExportConfig = function () {
         iconOverrides: getIconOverrides(),
         adm1Layout: typeof getAdm1Layout === "function" ? getAdm1Layout() : null,
         mascotOverrides: (function () { try { return JSON.parse(localStorage.getItem("nsr_mascot_overrides") || "{}"); } catch (e) { return {}; } })(),
-        devCss: localStorage.getItem("nsr_dev_css") || ""
+        devCss: localStorage.getItem("ak_dev_css") || ""
     };
     const blob = new Blob([JSON.stringify(cfg, null, 2)], { type: "application/json" });
     const a = document.createElement("a");
@@ -13109,12 +13157,12 @@ window.devImportConfig = async function (input) {
         if (cfg.customMenus) db.settings.customMenus = cfg.customMenus;
         if (Array.isArray(cfg.nsrOrder)) db.settings.nsrOrder = cfg.nsrOrder;
         saveDB(db);
-        if (cfg.customThemes) safeStorageSet("nsr_custom_themes", JSON.stringify(cfg.customThemes));
-        if (cfg.memberTheme) safeStorageSet("nsr_member_theme", JSON.stringify(cfg.memberTheme));
-        if (cfg.iconOverrides) safeStorageSet("nsr_icon_overrides", JSON.stringify(cfg.iconOverrides));
-        if (cfg.adm1Layout) safeStorageSet("nsr_adm1_layout", JSON.stringify(cfg.adm1Layout));
+        if (cfg.customThemes) safeStorageSet("ak_custom_themes", JSON.stringify(cfg.customThemes));
+        if (cfg.memberTheme) safeStorageSet("ak_member_theme", JSON.stringify(cfg.memberTheme));
+        if (cfg.iconOverrides) safeStorageSet("ak_icon_overrides", JSON.stringify(cfg.iconOverrides));
+        if (cfg.adm1Layout) safeStorageSet("ak_adm1_layout", JSON.stringify(cfg.adm1Layout));
         if (cfg.mascotOverrides) safeStorageSet("nsr_mascot_overrides", JSON.stringify(cfg.mascotOverrides));
-        if (typeof cfg.devCss === "string") { safeStorageSet("nsr_dev_css", cfg.devCss); applyDevCustomCss(); }
+        if (typeof cfg.devCss === "string") { safeStorageSet("ak_dev_css", cfg.devCss); applyDevCustomCss(); }
         if (typeof nsrApplyAppTheme === "function") nsrApplyAppTheme();
         showToast("✅ Config வெற்றிகரமாக Import ஆனது!");
         renderDeveloperStudio($("app-view"));
@@ -14229,11 +14277,13 @@ window.nsrOpenTheme = function () {
 window.nsrSetTheme = function (key, value) {
     const t = nsrGetTheme();
     t[key] = value;
-    try { localStorage.setItem("nsr_member_theme", JSON.stringify(t)); } catch (e) {}
+    try { localStorage.setItem("ak_member_theme", JSON.stringify(t)); } catch (e) {}
     const wrap = document.querySelector(".nd-wrap");
     if (wrap) wrap.className = "nd-wrap " + nsrThemeClass();
     nsrApplyAppTheme();
-    nsrOpenTheme();
+    if (typeof window.akApplyDisplayAndLockPrefs === "function") window.akApplyDisplayAndLockPrefs();
+    const ddm = document.getElementById("day-details-modal");
+    if (ddm && ddm.classList.contains("open") && typeof nsrOpenTheme === "function") nsrOpenTheme();
 };
 function nsrMemberPhoto(w) {
     return w.photo ? `<img src="${w.photo}" alt="">`
@@ -20399,7 +20449,7 @@ window.enterCustomerCatalogMode = function (isPreview = false, previewPin = "") 
         thBtn.onclick = () => {
             document.body.classList.toggle("dark");
             prefs.theme = document.body.classList.contains("dark") ? "dark" : "light";
-            safeStorageSet("nsr_theme", prefs.theme);
+            safeStorageSet("ak_theme", prefs.theme);
             thBtn.textContent = prefs.theme === "dark" ? "☀️" : "🌙";
         };
         thBtn.textContent = document.body.classList.contains("dark") ? "☀️" : "🌙";
@@ -20860,13 +20910,13 @@ window.showCelebration = function (title = "🎉 சூப்பர்! பி�
 
 window.toggle3DMode = function () {
     const isOff = document.body.classList.toggle("no-3d");
-    try { localStorage.setItem("nsr_3d_mode", isOff ? "off" : "on"); } catch (e) {}
+    try { localStorage.setItem("ak_3d_mode", isOff ? "off" : "on"); } catch (e) {}
     const btn = $("btn-3d-toggle");
     if (btn) btn.textContent = isOff ? "📄 3D: OFF" : "✨ 3D: ON";
     showToast(isOff ? "📄 Normal Mode மாற்றப்பட்டது" : "✨ 3D Mode ஆன் செய்யப்பட்டது!");
     if (window.NSRMascot) window.NSRMascot.on3DToggle(!isOff);
 };
-try { if (localStorage.getItem("nsr_3d_mode") === "off") document.body.classList.add("no-3d"); } catch (e) {}
+try { if (localStorage.getItem("ak_3d_mode") === "off") document.body.classList.add("no-3d"); } catch (e) {}
 
 
 window.openInvAddModal = function (curF, curC) {
@@ -21945,7 +21995,7 @@ document.addEventListener("DOMContentLoaded", function () {
     window.nsrGetTheme = function () {
         const base = typeof origGetTheme === "function" ? origGetTheme() : { style: "glow", color: "original", anim: "on" };
         let raw = {};
-        try { raw = JSON.parse(localStorage.getItem("nsr_member_theme") || "{}") || {}; } catch (e) {}
+        try { raw = JSON.parse(localStorage.getItem("ak_member_theme") || "{}") || {}; } catch (e) {}
         return {
             ...base,
             font: FONT_MAP[raw.font] ? raw.font : "noto",
@@ -22017,7 +22067,7 @@ document.addEventListener("DOMContentLoaded", function () {
     window.nsrSetTheme = function (key, value) {
         const t = window.nsrGetTheme();
         t[key] = value;
-        try { localStorage.setItem("nsr_member_theme", JSON.stringify(t)); } catch (e) {}
+        try { localStorage.setItem("ak_member_theme", JSON.stringify(t)); } catch (e) {}
         window.nsrApplyAppTheme();
         if (typeof refresh === "function") refresh();
         if ($("day-details-modal") && $("day-details-modal").classList.contains("open")) window.nsrOpenTheme();
@@ -22228,7 +22278,7 @@ document.addEventListener("DOMContentLoaded", function () {
     try {
       const db = typeof loadDB === "function" ? loadDB() : { settings: {} };
       let photo = (db && db.settings && db.settings.akAdminPhoto) || window._akAdminPhotoCache || ""; if (!photo) { try { photo = localStorage.getItem("AK_ADMIN_PHOTO_V1") || ""; } catch (e) {} }
-      const uname = (db && db.settings && db.settings.profileName) ? db.settings.profileName : ((typeof currentUserName !== "undefined" && currentUserName) ? currentUserName : "Arunkumar");
+      const uname = (db && db.settings && db.settings.akProfileName) ? db.settings.akProfileName : ((typeof currentUserName !== "undefined" && currentUserName) ? currentUserName : "Arunkumar");
       const ini = uname.charAt(0).toUpperCase() || "A";
       const av = document.getElementById("nsr-account-btn");
       const sbAv = document.getElementById("ak-sb-avatar");
@@ -22631,7 +22681,7 @@ document.addEventListener("DOMContentLoaded", function () {
   window.nsrGetTheme = function () {
     const base = typeof prevGet === "function" ? prevGet() : { style: "glow", color: "original", anim: "on", iconPack: "svg-clean", vibrancy: "on" };
     let raw = {};
-    try { raw = JSON.parse(localStorage.getItem("nsr_member_theme") || "{}") || {}; } catch (e) {}
+    try { raw = JSON.parse(localStorage.getItem("ak_member_theme") || "{}") || {}; } catch (e) {}
     const cf = window.akCustomFonts();
     const fKey = (window.AK_FONT_MAP[raw.font] || cf.some(c => c.id === raw.font)) ? raw.font : (base.font || "noto");
     return { ...base, font: fKey };
@@ -23071,7 +23121,7 @@ AK TRANSPORT (TN63BH0639) கணக்கு விவரம்:
   window.nsrGetTheme = function () {
     const base = typeof prevGet2 === "function" ? prevGet2() : {};
     let raw = {};
-    try { raw = JSON.parse(localStorage.getItem("nsr_member_theme") || "{}") || {}; } catch (e) {}
+    try { raw = JSON.parse(localStorage.getItem("ak_member_theme") || "{}") || {}; } catch (e) {}
     return { ...base, fontScale: Math.max(85, Math.min(125, parseInt(raw.fontScale, 10) || 100)) };
   };
   const prevApply2 = window.nsrApplyAppTheme;
@@ -23131,7 +23181,7 @@ if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) {
 <script id="ak-maint-v2-js">
 (function () {
   window._akMaintDetailKey = null;
-  const isEn = (db) => (typeof prefs !== "undefined" && prefs.lang === "en") || (typeof document !== "undefined" && document.documentElement.lang === "en") || ((localStorage.getItem("NSR_PREFS_V1") || "").includes('"lang":"en"')) || !!(db && db.settings && db.settings.lang === "en");
+  const isEn = (db) => (typeof prefs !== "undefined" && prefs.lang === "en") || (typeof document !== "undefined" && document.documentElement.lang === "en") || ((localStorage.getItem("AK_PREFS_V1") || "").includes('"lang":"en"')) || !!(db && db.settings && db.settings.lang === "en");
   const mt = (ta, en, db) => isEn(db) ? en : ta;
 
   const MAINT_META = {

@@ -3003,7 +3003,7 @@ const SESSION_KEY = "AK_SESSION_V1";
 const PREF_KEY = "AK_PREFS_V1";
 const BACKUP_KEY = "NSR_AUTO_BACKUPS_V1";
 const REM_KEY = "NSR_REMINDED_V1";
-const HARDCODED_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx7aAPW2i4T_nw7_H_urA49kOT3ELKuwT37VsNY6fF5QJ_KDEihC0xd_iDxKWaNF9SirQ/exec";
+const HARDCODED_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwq9WjdjKyOFdvi9b26UIIdZn3mEPgb4JDRjAB9TEet7w79GViVleokmiBGAhUZdrNi9Q/exec";
 const SECRET_TOKEN = "";
 
 let currentRoute = "dashboard", currentUserRole = "admin", currentUserName = "NewSelvam", currentUserId = "admin";
@@ -4099,7 +4099,7 @@ function normalizeDB(o) {
         workers: arr(o.workers).map((w, i) => ({
             id: sid(w.id) || ("w_" + Date.now() + "_" + i),
             name: String(w.name || ""), phone: String(w.phone || ""), role: String(w.role || "worker"),
-            salt: String(w.salt || ""), alg: String(w.alg || "fallback"), pinHash: String(w.pinHash || ""), photo: String(w.photo || ""),
+            salt: String(w.salt || ""), alg: String(w.alg || "fallback"), pinHash: String(w.pinHash || ""), serverHash: String(w.serverHash || ""), photo: String(w.photo || ""),
             ...Object.fromEntries(["bloodGroup", "empId", "emergencyContact", "birthday", "anniversary", "address", "upiId", "instagram", "licenseExpiry", "bio"].filter(k => w[k]).map(k => [k, String(w[k])])),
             idPhotoCfg: (w.idPhotoCfg && typeof w.idPhotoCfg === "object") ? { pos: String(w.idPhotoCfg.pos || "center"), size: Number(w.idPhotoCfg.size || 90), bw: !!w.idPhotoCfg.bw, tx: Number(w.idPhotoCfg.tx || 0), ty: Number(w.idPhotoCfg.ty || 0), scale: Number(w.idPhotoCfg.scale || 1) } : null,
             perms: (w.perms && typeof w.perms === "object") ? { akAccess: !!w.perms.akAccess, viewMoney: !!w.perms.viewMoney, directSave: !!w.perms.directSave, kuttyAccess: !!w.perms.kuttyAccess } : { akAccess: false, viewMoney: false, directSave: false, kuttyAccess: false }
@@ -5175,23 +5175,54 @@ document.addEventListener("DOMContentLoaded", () => {
         const phone = normPhone($("wl-phone").value), pin = $("wl-pin").value;
         $("wl-pin").value = "";
         const db = loadDB();
-        const worker = db.workers.find(w => w.phone === phone);
-        if (!worker) { if (window.boyReact) window.boyReact("no"); return loginMsg("❌ இந்த போன் எண் Admin-ஆல் பதிவு செய்யப்படவில்லை!"); }
+        let worker = (db.workers || []).find(w => normPhone(w.phone) === phone);
         let ok = false;
-        try { ok = (await hashSecret(pin, worker.salt, worker.alg) === worker.pinHash); } catch (err) { ok = false; }
+        if (worker) {
+            try { ok = (await hashSecret(pin, worker.salt, worker.alg) === worker.pinHash); } catch (err) { ok = false; }
+        }
         if (ok) {
             try { localStorage.removeItem(WLOCK_KEY); } catch (err) {}
             currentUserRole = (worker.role === "admin") ? "admin" : "worker";
             currentUserName = worker.name; currentUserId = worker.id;
             if (window.boyReact) window.boyReact("happy");
-            setTimeout(() => startApp(), 420);
-        } else {
-            const tries = (wl.tries || 0) + 1;
-            const nextWl = tries >= 5 ? { tries: 0, until: Date.now() + 120000 } : { tries, until: 0 };
-            try { localStorage.setItem(WLOCK_KEY, JSON.stringify(nextWl)); } catch (err) {}
-            if (window.boyReact) window.boyReact("no");
-            loginMsg(tries >= 5 ? "⚠️ 5 முறை தவறான PIN! 2 நிமிடம் பூட்டப்பட்டது." : "❌ தவறான PIN நம்பர்!");
+            setTimeout(() => startApp({ sessionToken: "offline_" + uid("s"), expiresAt: Date.now() + 6 * 3600000 }), 420);
+            return;
         }
+        const url = getCloudCfg().url;
+        if (url && !url.includes("000000") && navigator.onLine !== false) {
+            loginMsg("☁️ சர்வரில் போன் & PIN சரிபார்க்கப்படுகிறது...");
+            try {
+                const res = await fetch(url, {
+                    method: "POST",
+                    headers: { "Content-Type": "text/plain;charset=utf-8" },
+                    body: JSON.stringify({ action: "login_worker", phone, pin })
+                });
+                const srv = await res.json();
+                if (srv && srv.ok && srv.sessionToken) {
+                    try { localStorage.removeItem(WLOCK_KEY); } catch (err) {}
+                    if (srv.data && srv.data.bills) {
+                        try { safeStorageSet(DB_KEY, JSON.stringify(normalizeDB(srv.data))); } catch (err) {}
+                    }
+                    const wObj = srv.worker || {};
+                    currentUserRole = (wObj.role === "admin") ? "admin" : "worker";
+                    currentUserName = wObj.name || srv.name || "Team Member";
+                    currentUserId = wObj.id || srv.id || ("w_" + phone);
+                    if (window.boyReact) window.boyReact("happy");
+                    setTimeout(() => startApp({ sessionToken: srv.sessionToken, expiresAt: srv.expiresAt || (Date.now() + 6 * 3600000), skipInitialSync: !!(srv.data && srv.data.bills) }), 420);
+                    return;
+                }
+                if (srv && srv.error) {
+                    if (window.boyReact) window.boyReact("no");
+                    return loginMsg("❌ " + srv.error);
+                }
+            } catch (err) {}
+        }
+        if (!worker) { if (window.boyReact) window.boyReact("no"); return loginMsg("❌ இந்த போன் எண் Admin-ஆல் பதிவு செய்யப்படவில்லை!"); }
+        const tries = (wl.tries || 0) + 1;
+        const nextWl = tries >= 5 ? { tries: 0, until: Date.now() + 120000 } : { tries, until: 0 };
+        try { localStorage.setItem(WLOCK_KEY, JSON.stringify(nextWl)); } catch (err) {}
+        if (window.boyReact) window.boyReact("no");
+        loginMsg(tries >= 5 ? "⚠️ 5 முறை தவறான PIN! 2 நிமிடம் பூட்டப்பட்டது." : "❌ தவறான PIN நம்பர்!");
     });
 
     $("btn-goto-worker").onclick = () => showLoginMode("worker-login");
@@ -8032,9 +8063,9 @@ window.approveWorkerItem = function (id) {
         const wk = (db.workers || []).find(w => w.id === p.workerId || normPhone(w.phone) === normPhone(p.phone));
         if (wk && p.newPin) {
             const wkId = wk.id, salt = randomSalt(), alg = bestAlg();
-            hashSecret(String(p.newPin), salt, alg).then(pinHash => {
+            Promise.all([hashSecret(String(p.newPin), salt, alg), sha256HexClient(salt + "|" + String(p.newPin))]).then(([pinHash, serverHash]) => {
                 const fresh = loadDB(), x = (fresh.workers || []).find(m => m.id === wkId);
-                if (x) { Object.assign(x, { salt, alg, pinHash }); saveDB(fresh); }
+                if (x) { Object.assign(x, { salt, alg, pinHash, serverHash }); saveDB(fresh); }
             });
         }
     } else if (ap.type === "purchase") {
@@ -14613,7 +14644,8 @@ window.addWorkerFromOperators = async function () {
     const db = loadDB();
     if (db.workers.some(w => w.phone === phone)) return showToast("⚠️ இந்த போன் எண் ஏற்கனவே உள்ளது!");
     const salt = randomSalt(), alg = bestAlg(), pinHash = await hashSecret(pin, salt, alg);
-    db.workers.push({ id: uid("w"), name, phone, role, salt, alg, pinHash, perms: { akAccess: false, viewMoney: false, directSave: false, kuttyAccess: false } });
+    const serverHash = await sha256HexClient(salt + "|" + pin);
+    db.workers.push({ id: uid("w"), name, phone, role, salt, alg, pinHash, serverHash, perms: { akAccess: false, viewMoney: false, directSave: false, kuttyAccess: false } });
     logAct(db, "புதிய Member", name + " (" + role + ")");
     saveDB(db);
     window._opAddOpen = false;
@@ -14628,7 +14660,8 @@ window.addWorker = async function () {
     const db = loadDB();
     if (db.workers.some(w => w.phone === phone)) return showToast("இந்த போன் எண் ஏற்கனவே உள்ளது!");
     const salt = randomSalt(), alg = bestAlg(), pinHash = await hashSecret(pin, salt, alg);
-    db.workers.push({ id: uid("w"), name, phone, role, salt, alg, pinHash, perms: { akAccess: false, viewMoney: false, directSave: false, kuttyAccess: false } });
+    const serverHash = await sha256HexClient(salt + "|" + pin);
+    db.workers.push({ id: uid("w"), name, phone, role, salt, alg, pinHash, serverHash, perms: { akAccess: false, viewMoney: false, directSave: false, kuttyAccess: false } });
     logAct(db, "புதிய Worker", name + " (" + role + ")");
     saveDB(db); showToast("✅ Worker சேர்க்கப்பட்டார்!"); renderSecurityExtra(); refresh();
 };
@@ -14657,7 +14690,7 @@ window.updateWorkerData = async function () {
     if ($("ew-bday")) w.birthday = $("ew-bday").value;
     if ($("ew-addr")) w.address = $("ew-addr").value.trim();
     const newPin = $("ew-pin").value.trim();
-    if (newPin.length >= 4) { w.salt = randomSalt(); w.alg = bestAlg(); w.pinHash = await hashSecret(newPin, w.salt, w.alg); }
+    if (newPin.length >= 4) { w.salt = randomSalt(); w.alg = bestAlg(); w.pinHash = await hashSecret(newPin, w.salt, w.alg); w.serverHash = await sha256HexClient(w.salt + "|" + newPin); }
     logAct(db, "Worker திருத்தம்", w.name);
     saveDB(db); closeModal("worker-edit-modal"); showToast("✅ விவரம் மாற்றப்பட்டது!"); renderSecurityExtra(); refresh();
 };
